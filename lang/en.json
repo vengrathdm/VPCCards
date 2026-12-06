@@ -1,0 +1,299 @@
+{
+  "VPCCARDS": {
+    "SheetLabel": "Character Atelier (VPC Cards)",
+    "Tabs": {
+      "Overview": "Overview"
+    },
+    "Header": {
+      "LevelUp": "Level Up",
+      "LevelUpReady": "Level Up Ready!",
+      "LevelUpMilestone": "Advance Level (Milestone)",
+      "LevelUpSelectClass": "Choose a Class to Advance",
+      "LevelUpAddFirstClass": "Choose Starting Class",
+      "MaxLevelReached": "Maximum Level Reached",
+      "OpenStudio": "Atelier Studio — Theme & Layout"
+    },
+    "Overview": {
+      "Title": "Character Overview",
+      "Subtitle": "Quick-Access Adventurer Card",
+      "Portrait": {
+        "Title": "Character Portrait",
+        "ModePreferred": "Sheet Default",
+        "ModePortrait": "Character Art",
+        "ModeToken": "Token Art",
+        "ModeCustom": "Card Artwork",
+        "CycleFrame": "Change Frame Style",
+        "FitCover": "Fill Frame",
+        "FitContain": "Fit Entire Image",
+        "Zoom": "Zoom",
+        "PanX": "Horizontal Offset",
+        "PanY": "Vertical Offset",
+        "Configure": "Adjust Portrait Framing",
+        "Reset": "Reset Portrait Framing",
+        "PickCustom": "Choose Custom Card Image",
+        "NoArtwork": "No Portrait Configured"
+      },
+      "Vitality": {
+        "Title": "Vitality & Hit Dice",
+        "CurrentHP": "Current HP",
+        "EffectiveMax": "Max HP",
+        "BaseMax": "Base Max",
+        "TempHP": "Temp HP",
+        "MaxBonus": "Max HP Bonus",
+        "MaxBonusHint": "Permanent/overall maximum HP bonus (system.attributes.hp.bonuses.overall)",
+        "MaxReduction": "Max HP Reduction",
+        "MaxReductionHint": "Current maximum HP reduction from drain/effects (negative tempmax)",
+        "TempMaxPositive": "Temp Max Boost",
+        "DeltaPlaceholder": "Amount (e.g. 8)",
+        "Damage": "Damage",
+        "Heal": "Heal",
+        "Bloodied": "Bloodied",
+        "ConfigureHP": "Open Native HP Configuration",
+        "HitDice": "Hit Dice Pool",
+        "SpendHitDie": "Roll & Spend {denom} Hit Die",
+        "NoHitDice": "No class Hit Dice available",
+        "ConfigureHD": "Open Native Hit Dice Configuration",
+        "DeathSaves": "Death Saving Throws"
+      },
+      "Combat": {
+        "Title": "Combat & Saving Throws",
+        "ArmorClass": "Armor Class",
+        "Initiative": "Initiative",
+        "Speed": "Speed",
+        "Proficiency": "Proficiency",
+        "Inspiration": "Inspiration",
+        "SavingThrows": "Saving Throws",
+        "Concentration": "Concentration"
+      },
+      "QuickSkills": {
+        "Title": "Signature Skills",
+        "PassiveAbbr": "PP"
+      },
+      "Favorites": {
+        "Title": "Relic Quick-Slots",
+        "Subtitle": "Drop an Item, Spell, Feature, or Activity — or click + to assign",
+        "SlotNumber": "Slot {n}",
+        "EmptySlot": "Assign Relic Slot",
+        "Assign": "Assign Item, Spell, Feature, or Activity",
+        "Replace": "Replace Assigned Slot",
+        "Clear": "Clear Slot",
+        "MoveLeft": "Move Slot Earlier",
+        "MoveRight": "Move Slot Later",
+        "OpenSheet": "Open Source Sheet",
+        "Use": "Use {name}",
+        "MissingTitle": "Unavailable Source",
+        "MissingSubtitle": "{name} was removed from this character",
+        "PinToSlot": "Pin to Overview Slot {n}",
+        "PinMenu": "Pin to Overview Card"
+      }
+    },
+    "Details": {
+      "Alignment": "Alignment",
+      "AlignmentUnset": "Unaligned / Not Set",
+      "PassiveSenses": "Passive Checks"
+    },
+    "Effects": {
+      "AddCondition": "Add Condition",
+      "ConditionPickerTitle": "Apply or Adjust Condition",
+      "ConditionSearch": "Filter conditions...",
+      "ExhaustionLevel": "Level {level} / {max}",
+      "Increment": "Increase Level",
+      "Decrement": "Decrease Level",
+      "Toggle": "Toggle Condition"
+    },
+    "Biography": {
+      "ChronicleNotes": "Chronicle & Campaign Notes",
+      "ChronicleHint": "Optional Character Atelier notes (stored safely in module flags without altering native biography data).",
+      "ChroniclePlaceholder": "Record session notes, allies, quests, rumors, or personal goals..."
+    },
+    "SpecialTraits": {
+      "ReferenceHeading": "Mechanical & Trait Reference",
+      "NativeFlagsHeading": "Special Traits & Global Formula Bonuses",
+      "Categories": {
+        "Title": "Granted & Character Traits",
+        "Class": "Class Traits",
+        "Subclass": "Subclass Traits",
+        "Species": "Species / Racial Traits",
+        "Feat": "Feats",
+        "Background": "Background Traits",
+        "Other": "Custom & Other Traits",
+        "Empty": "No traits recorded in this category."
+      },
+      "CalculatedVsFormula": {
+        "Title": "Calculated Combat & Spell Modifiers (Read-Only Summary)",
+        "Note": "Values below already include ability modifiers, proficiency, and active global bonuses—shown for reference without double-counting.",
+        "MeleeAttack": "Global Melee Attack Bonus",
+        "RangedAttack": "Global Ranged Attack Bonus",
+        "MeleeSpell": "Global Melee Spell Bonus",
+        "RangedSpell": "Global Ranged Spell Bonus",
+        "AbilityCheck": "Global Ability Check Bonus",
+        "AbilitySave": "Global Saving Throw Bonus",
+        "SkillCheck": "Global Skill Check Bonus",
+        "SpellDC": "Global Spell Save DC Bonus",
+        "PrimarySpellDC": "Calculated Primary Spell DC",
+        "PrimarySpellAttack": "Calculated Primary Spell Attack",
+        "InitiativeTotal": "Calculated Initiative",
+        "ArmorClassTotal": "Calculated Armor Class"
+      },
+      "Defenses": {
+        "Title": "Defensive Properties",
+        "Resistances": "Damage Resistances",
+        "Immunities": "Damage Immunities",
+        "Vulnerabilities": "Damage Vulnerabilities",
+        "ConditionImmunities": "Condition Immunities",
+        "DamageModification": "Damage Modifications",
+        "None": "None"
+      },
+      "SensesMovement": {
+        "Title": "Senses & Movement Speeds",
+        "Senses": "Senses",
+        "Movement": "Movement Types",
+        "Hover": "Hover"
+      }
+    },
+    "Picker": {
+      "Title": "Assign Overview Slot {slot}",
+      "SearchPlaceholder": "Search owned items, spells, features, feats, or activities...",
+      "FilterAll": "All",
+      "FilterInventory": "Inventory",
+      "FilterSpells": "Spells",
+      "FilterFeatures": "Features & Feats",
+      "FilterActivities": "Activities",
+      "NoMatches": "No matching owned items or activities found.",
+      "Select": "Assign"
+    },
+    "Studio": {
+      "Title": "Character Atelier Studio — {name}",
+      "LivePreviewBadge": "Live Preview Active",
+      "TabThemes": "Themes",
+      "TabLayouts": "Layouts & Panels",
+      "TabColors": "Colors & Art",
+      "TabTypography": "Typography",
+      "UseGlobalDefault": "Use World Default",
+      "ThemeHeading": "Visual Theme Family",
+      "ThemeHint": "Themes control colors, filigree ornaments, textures, and surface styling independently from layout.",
+      "LayoutHeading": "Sheet & Overview Layout",
+      "LayoutHint": "Layouts rearrange panels and density while keeping your chosen visual theme intact.",
+      "DensityHeading": "Information Density",
+      "DensityNormal": "Balanced (Standard)",
+      "DensityCompact": "Compact Mode",
+      "DensityExpanded": "Expanded Mode",
+      "OverviewPanelsHeading": "Overview Dashboard Panels (Show, Hide, Size & Order)",
+      "PanelVisible": "Visible",
+      "PanelSpan": "Width",
+      "SpanNormal": "Standard",
+      "SpanWide": "Full Width",
+      "MoveUp": "Move Earlier",
+      "MoveDown": "Move Later",
+      "SidebarExtrasHeading": "Persistent Sidebar Optional Widgets",
+      "ShowSidebarPassives": "Show Passive Senses summary in Sidebar",
+      "ShowSidebarConditions": "Show Active Conditions badges in Sidebar",
+      "CustomColorsHeading": "Custom Color Palette Overrides",
+      "EnableCustomColors": "Enable custom color overrides on top of selected theme",
+      "ColorAccent": "Primary Accent / Filigree",
+      "ColorAccentAlt": "Secondary Accent",
+      "ColorSurface": "Card Surface",
+      "ColorBackground": "Sheet Backdrop",
+      "ColorBorder": "Ornamental Border",
+      "ColorText": "Primary Text",
+      "ColorTextMuted": "Secondary / Muted Text",
+      "CustomBgHeading": "Custom Background Artwork",
+      "CustomBgUrl": "Background Image URL",
+      "CustomBgOpacity": "Artwork Opacity",
+      "BrowseImage": "Browse Files",
+      "TypographyHeading": "Typography & Readability",
+      "FontHeading": "Display / Header Font",
+      "FontBody": "Body / Interface Font",
+      "FontScale": "Interface Scale",
+      "FontWeight": "Body Text Weight",
+      "Save": "Apply & Save",
+      "ResetCharacter": "Reset Character to Defaults",
+      "Cancel": "Cancel (Revert Preview)"
+    },
+    "Themes": {
+      "gilded-grimoire": {
+        "Name": "Gilded Grimoire",
+        "Tagline": "Warm illuminated parchment, burnished gold filigree, and crimson wax accents."
+      },
+      "gothic-reliquary": {
+        "Name": "Gothic Reliquary",
+        "Tagline": "Cathedral obsidian stone, tarnished silver ironwork, and blood-ruby stained glass."
+      },
+      "astral-arcanum": {
+        "Name": "Astral Arcanum",
+        "Tagline": "Deep celestial indigo, starlight cyan constellations, and brass astrolabe rings."
+      },
+      "sylvan-verdance": {
+        "Name": "Sylvan Verdance",
+        "Tagline": "Ancient moss-bark slate, emerald leaf-vein tracery, and sunlit amber."
+      },
+      "infernal-brass": {
+        "Name": "Infernal Brass",
+        "Tagline": "Charred basalt, forged hellfire bronze, and smoldering ember glow."
+      },
+      "ivory-minimalist": {
+        "Name": "Ivory Minimalist",
+        "Tagline": "Crisp high-legibility editorial vellum, ink-slate rules, and subtle bronze markers."
+      }
+    },
+    "Layouts": {
+      "classic-atelier": {
+        "Name": "Classic Atelier",
+        "Description": "Hero portrait on the left, Vitality & Combat center-stage, Quick Skills & 5 Relic Slots anchored below."
+      },
+      "tactical-command": {
+        "Name": "Tactical Command",
+        "Description": "Combat stats, HP Sanctum, Saves, and 5 Relic Slots prioritized at the top with a compact side portrait."
+      },
+      "portrait-showcase": {
+        "Name": "Grand Tarot Showcase",
+        "Description": "Tall showcase character card frame alongside stacked dual-column tactical & skill decks."
+      },
+      "wide-chronicle": {
+        "Name": "Wide Horizon",
+        "Description": "Balanced three-zone panoramic dashboard optimized for wide monitors and expanded mode."
+      }
+    },
+    "Frames": {
+      "gilded-arch": "Gilded Cathedral Arch",
+      "tarot-card": "Arcana Tarot Border",
+      "arcane-astrolabe": "Celestial Circle",
+      "gothic-crest": "Gothic Reliquary Shield",
+      "sylvan-wreath": "Botanical Filigree",
+      "obsidian-hex": "Faceted Octagon",
+      "minimal-bevel": "Clean Bevel",
+      "frameless": "Frameless Bleed"
+    },
+    "Panels": {
+      "portrait": "Character Portrait Card",
+      "vitality": "Vitality, HP & Hit Dice",
+      "combat": "Combat Stats & Saving Throws",
+      "skills": "Signature Quick Skills",
+      "favorites": "Five Relic Favorite Slots"
+    },
+    "Settings": {
+      "DefaultTheme": {
+        "Name": "Global Default Theme",
+        "Hint": "Default visual theme applied to characters that have not configured a per-character theme."
+      },
+      "DefaultLayout": {
+        "Name": "Global Default Layout",
+        "Hint": "Default dashboard layout applied to characters that have not configured a per-character layout."
+      },
+      "DefaultTab": {
+        "Name": "Initial Tab on Sheet Open",
+        "Hint": "Choose whether opening a Character Atelier sheet starts on the Overview dashboard or the Details tab.",
+        "Overview": "Overview Dashboard",
+        "Details": "Details Tab"
+      },
+      "MakeDefaultSheet": {
+        "Name": "Set Character Atelier as Default PC Sheet",
+        "Hint": "If enabled, newly opened Player Characters use Character Atelier by default (existing sheet overrides still work)."
+      },
+      "AllowPlayerCustomThemes": {
+        "Name": "Allow Per-Character Player Customization",
+        "Hint": "Allow character owners to customize themes, layouts, colors, and portrait framing in Atelier Studio."
+      }
+    }
+  }
+}

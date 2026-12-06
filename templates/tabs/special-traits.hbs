@@ -1,0 +1,144 @@
+<section class="tab {{ tab.cssClass }} vpc-special-traits-tab" data-tab="{{ tab.id }}" data-group="{{ tab.group }}">
+
+    {{!-- ================================================================= --}}
+    {{!-- ORGANIZED MECHANICAL REFERENCE (Sections 12.1, 12.2, 12.3, 12.4)  --}}
+    {{!-- ================================================================= --}}
+    <div class="vpc-traits-reference">
+
+        {{!-- 12.3 Defensive Properties & 12.4 Senses and Movement --}}
+        <div class="vpc-traits-two-col">
+            <fieldset class="card vpc-ref-card">
+                <legend>{{ localize "VPCCARDS.SpecialTraits.Defenses.Title" }}</legend>
+                <div class="vpc-defense-rows">
+                    {{#each specialRef.defenses}}
+                    <div class="vpc-def-row">
+                        <div class="vpc-def-head">
+                            <span class="vpc-def-label">{{ localize label }}</span>
+                            {{#if @root.editable}}
+                            <button type="button" class="unbutton config-button" data-action="showConfiguration"
+                                    data-trait="{{ traitKey }}" aria-label="{{ localize label }}">
+                                <i class="fas fa-cog" inert></i>
+                            </button>
+                            {{/if}}
+                        </div>
+                        {{#if pills.length}}
+                        <div class="vpc-pill-wrap">
+                            {{#each pills}}
+                            <span class="vpc-trait-pill {{ color }}">{{ label }}</span>
+                            {{/each}}
+                        </div>
+                        {{else}}
+                        <span class="vpc-empty-dash">&mdash;</span>
+                        {{/if}}
+                    </div>
+                    {{/each}}
+                </div>
+            </fieldset>
+
+            <fieldset class="card vpc-ref-card">
+                <legend>{{ localize "VPCCARDS.SpecialTraits.SensesMovement.Title" }}</legend>
+                <div class="vpc-defense-rows">
+                    <div class="vpc-def-row">
+                        <div class="vpc-def-head">
+                            <span class="vpc-def-label">{{ localize "VPCCARDS.SpecialTraits.SensesMovement.Movement" }}</span>
+                            {{#if editable}}
+                            <button type="button" class="unbutton config-button" data-action="showConfiguration"
+                                    data-config="movement" aria-label="{{ localize 'DND5E.MOVEMENT.Action.Configure' }}">
+                                <i class="fas fa-cog" inert></i>
+                            </button>
+                            {{/if}}
+                        </div>
+                        <div class="vpc-pill-wrap">
+                            {{#each specialRef.movements}}
+                            <span class="vpc-trait-pill">{{ label }}: <strong>{{ value }} {{ units }}</strong></span>
+                            {{/each}}
+                        </div>
+                    </div>
+
+                    <div class="vpc-def-row">
+                        <div class="vpc-def-head">
+                            <span class="vpc-def-label">{{ localize "VPCCARDS.SpecialTraits.SensesMovement.Senses" }}</span>
+                            {{#if editable}}
+                            <button type="button" class="unbutton config-button" data-action="showConfiguration"
+                                    data-config="senses" aria-label="{{ localize 'DND5E.SENSES.Action.Configure' }}">
+                                <i class="fas fa-cog" inert></i>
+                            </button>
+                            {{/if}}
+                        </div>
+                        {{#if specialRef.senses.length}}
+                        <div class="vpc-pill-wrap">
+                            {{#each specialRef.senses}}
+                            <span class="vpc-trait-pill">{{ label }}{{#if value}}: <strong>{{ value }} {{ units }}</strong>{{/if}}</span>
+                            {{/each}}
+                        </div>
+                        {{else}}
+                        <span class="vpc-empty-dash">&mdash;</span>
+                        {{/if}}
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+
+        {{!-- 12.2 Calculated Summary vs. Formula Bonuses (avoids double-counting) --}}
+        <fieldset class="card vpc-ref-card">
+            <legend>{{ localize "VPCCARDS.SpecialTraits.CalculatedVsFormula.Title" }}</legend>
+            <p class="vpc-ref-note">{{ localize "VPCCARDS.SpecialTraits.CalculatedVsFormula.Note" }}</p>
+            <div class="vpc-calc-summary-grid">
+                {{#each specialRef.calculatedSummary}}
+                <div class="vpc-calc-chip">
+                    <span class="vpc-calc-lbl">{{ localize label }}</span>
+                    <strong class="vpc-calc-val">{{ value }}</strong>
+                </div>
+                {{/each}}
+            </div>
+        </fieldset>
+
+        {{!-- 12.1 Categorized Granted & Custom Traits --}}
+        <fieldset class="card vpc-ref-card">
+            <legend>{{ localize "VPCCARDS.SpecialTraits.Categories.Title" }}</legend>
+            <div class="vpc-trait-cat-grid">
+                {{#each specialRef.traitCategories}}
+                <div class="vpc-trait-cat-box">
+                    <h4>{{ localize label }}</h4>
+                    {{#if items.length}}
+                    <ul class="vpc-trait-links unlist">
+                        {{#each items}}
+                        <li data-item-id="{{ id }}" data-uuid="{{ uuid }}">
+                            <a class="vpc-trait-link item-tooltip" data-action="showDocument" data-uuid="{{ uuid }}">
+                                <img src="{{ img }}" alt="{{ name }}">
+                                <span>{{ name }}</span>
+                            </a>
+                        </li>
+                        {{/each}}
+                    </ul>
+                    {{else}}
+                    <p class="vpc-empty-cat">{{ localize "VPCCARDS.SpecialTraits.Categories.Empty" }}</p>
+                    {{/if}}
+                </div>
+                {{/each}}
+            </div>
+        </fieldset>
+    </div>
+
+    {{!-- ================================================================= --}}
+    {{!-- NATIVE D&D5E 6.1.2 SPECIAL TRAITS & GLOBAL BONUSES (100% INTACT)  --}}
+    {{!-- ================================================================= --}}
+    <fieldset class="card">
+        <legend>{{ localize "TYPES.Item.class" }}</legend>
+        <div class="form-group">
+            <label>{{ localize "DND5E.ClassMakeOriginal" }}</label>
+            <select name="system.details.originalClass" {{ disabled flags.disabled }}>
+                {{ selectOptions flags.classes selected=system.details.originalClass }}
+            </select>
+            <p class="hint">{{ localize "DND5E.ClassMakeOriginalHint" }}</p>
+        </div>
+    </fieldset>
+
+    {{#each flags.sections}}
+    <fieldset class="card">
+        <legend>{{ label }}</legend>
+        {{> "dnd5e.fieldlist" fields }}
+    </fieldset>
+    {{/each}}
+
+</section>

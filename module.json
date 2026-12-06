@@ -1,0 +1,58 @@
+{
+  "id": "vpccards",
+  "title": "VPC Cards — Character Atelier",
+  "description": "A richly themed, interactive, and customizable Player Character sheet and Overview card dashboard for Foundry VTT V14 and D&D5e 6.1.2 that preserves 100% of native system workflows.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "14.367",
+    "verified": "14.367",
+    "maximum": "14"
+  },
+  "authors": [
+    {
+      "name": "vengrathdm",
+      "url": "https://github.com/vengrathdm",
+      "flags": {}
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "manifest": "https://raw.githubusercontent.com/foundryvtt/dnd5e/master/system.json",
+        "compatibility": {
+          "minimum": "6.1.2",
+          "verified": "6.1.2"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/character-atelier.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json",
+      "flags": {}
+    }
+  ],
+  "url": "https://github.com/vengrathdm/VPCCards",
+  "manifest": "https://github.com/vengrathdm/VPCCards/releases/latest/download/module.json",
+  "download": "https://github.com/vengrathdm/VPCCards/releases/latest/download/module.zip",
+  "bugs": "https://github.com/vengrathdm/VPCCards/issues",
+  "readme": "https://github.com/vengrathdm/VPCCards/blob/main/README.md",
+  "changelog": "https://github.com/vengrathdm/VPCCards/blob/main/CHANGELOG.md",
+  "license": "LICENSE",
+  "flags": {
+    "hotReload": {
+      "extensions": ["css", "hbs", "json"],
+      "paths": ["styles", "templates", "lang"]
+    }
+  }
+}

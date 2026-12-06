@@ -1,0 +1,555 @@
+<section class="tab {{ tab.cssClass }} vpc-overview-tab" data-tab="{{ tab.id }}" data-group="{{ tab.group }}">
+
+    {{!-- Compact Ornamental Overview Banner (replaces persistent header/sidebar on Overview) --}}
+    <div class="vpc-overview-banner">
+        <div class="vpc-banner-identity">
+            <div class="vpc-level-medallion" aria-label="{{ localize 'DND5E.LevelNumber' level=system.details.level }}">
+                <span class="vpc-lvl-num">{{ system.details.level }}</span>
+                <span class="vpc-lvl-lbl">{{ localize "DND5E.AbbreviationLevel" }}</span>
+            </div>
+
+            <div class="vpc-banner-titles">
+                {{#if editable}}
+                <input type="text" name="name" class="vpc-banner-name-input uninput" value="{{ actor._source.name }}">
+                {{else}}
+                <h1 class="vpc-banner-name">{{ actor.name }}</h1>
+                {{/if}}
+                <div class="vpc-banner-lineage">
+                    {{#if overview.identityLine}}
+                    <span>{{ overview.identityLine }}</span>
+                    {{/if}}
+                    {{#if overview.classLine}}
+                    <span class="vpc-sep">&bull;</span>
+                    <span class="vpc-banner-classes">{{ overview.classLine }}</span>
+                    {{/if}}
+                </div>
+            </div>
+        </div>
+
+        <div class="vpc-banner-controls">
+            {{!-- Inspiration Toggle --}}
+            <button type="button" class="vpc-chip-btn vpc-inspiration-chip {{#if system.attributes.inspiration}}active{{/if}}"
+                    data-action="toggleInspiration" aria-pressed="{{ system.attributes.inspiration }}"
+                    data-tooltip="DND5E.Inspiration">
+                <i class="fa-solid fa-sparkles" inert></i>
+                <span>{{ localize "DND5E.Inspiration" }}</span>
+            </button>
+
+            {{!-- Rest Buttons --}}
+            {{#if overview.showRests}}
+            {{#each CONFIG.restTypes}}
+            <button type="button" class="vpc-chip-btn" data-action="rest" data-type="{{ @key }}"
+                    data-tooltip="{{ label }}" aria-label="{{ localize label }}">
+                <i class="{{ icon }}" inert></i>
+                <span>{{ localize label }}</span>
+            </button>
+            {{/each}}
+            {{/if}}
+
+            {{!-- Level Up --}}
+            {{#if overview.showLevelUp}}
+            <button type="button" class="vpc-chip-btn vpc-chip-levelup {{#if overview.levelUpReady}}is-ready{{/if}}"
+                    data-action="atelierLevelUp" data-tooltip="{{ overview.levelUpTooltip }}"
+                    {{ disabled overview.atMaxLevel }}>
+                <i class="fa-solid fa-angles-up" inert></i>
+                <span>{{ localize "VPCCARDS.Header.LevelUp" }}</span>
+            </button>
+            {{/if}}
+
+            {{!-- Studio Customizer --}}
+            {{#if overview.canCustomize}}
+            <button type="button" class="vpc-chip-btn vpc-chip-studio always-interactive"
+                    data-action="openAtelierStudio" data-tooltip="VPCCARDS.Header.OpenStudio">
+                <i class="fa-solid fa-palette" inert></i>
+            </button>
+            {{/if}}
+        </div>
+    </div>
+
+    {{!-- Modular Overview Dashboard Grid --}}
+    <div class="vpc-overview-grid">
+        {{#each overview.panels as |panel|}}
+        {{#if panel.visible}}
+
+        {{!-- ========================================================= --}}
+        {{!-- 5.1 CHARACTER PORTRAIT PANEL                              --}}
+        {{!-- ========================================================= --}}
+        {{#if (eq panel.id "portrait")}}
+        <article class="vpc-card vpc-panel-portrait {{#if (eq panel.span 'wide')}}vpc-span-wide{{/if}}"
+                 data-panel-id="portrait">
+            <div class="vpc-portrait-stage frame-{{ @root.overview.portrait.frame }} fit-{{ @root.overview.portrait.fit }}"
+                 style="--vpc-portrait-scale: {{ @root.overview.portrait.scale }}; --vpc-portrait-x: {{ @root.overview.portrait.offsetX }}%; --vpc-portrait-y: {{ @root.overview.portrait.offsetY }}%;">
+                <div class="vpc-portrait-viewport">
+                    {{#if @root.overview.portrait.isVideo}}
+                    <video src="{{ @root.overview.portrait.src }}" autoplay muted disablepictureinpicture loop playsinline
+                           {{#if (and @root.editable @root.overview.portrait.nativeEditPath)}}
+                           data-action="{{ @root.overview.portrait.nativeAction }}"
+                           data-edit="{{ @root.overview.portrait.nativeEditPath }}"
+                           data-type="{{ @root.overview.portrait.nativeEditType }}"
+                           {{else}}data-action="showArtwork"{{/if}}></video>
+                    {{else}}
+                    <img src="{{ @root.overview.portrait.src }}" alt="{{ @root.actor.name }}"
+                         class="vpc-overview-img"
+                         data-fallback="{{ @root.overview.portrait.fallbackSrc }}"
+                         {{#if (and @root.editable @root.overview.portrait.nativeEditPath)}}
+                         data-action="{{ @root.overview.portrait.nativeAction }}"
+                         data-edit="{{ @root.overview.portrait.nativeEditPath }}"
+                         data-type="{{ @root.overview.portrait.nativeEditType }}"
+                         {{else}}data-action="showArtwork"{{/if}}>
+                    {{/if}}
+                </div>
+                <div class="vpc-portrait-ornament" aria-hidden="true"></div>
+
+                {{#if @root.actor.isOwner}}
+                <div class="vpc-portrait-quickbar">
+                    <button type="button" class="vpc-mini-btn" data-action="atelierCyclePortraitMode"
+                            data-tooltip="{{ @root.overview.portrait.modeLabel }}">
+                        <i class="fa-solid fa-images" inert></i>
+                        <span>{{ @root.overview.portrait.modeLabel }}</span>
+                    </button>
+                    <button type="button" class="vpc-mini-btn" data-action="atelierCyclePortraitFrame"
+                            data-tooltip="VPCCARDS.Overview.Portrait.CycleFrame"
+                            aria-label="{{ localize 'VPCCARDS.Overview.Portrait.CycleFrame' }}">
+                        <i class="fa-solid fa-crop-simple" inert></i>
+                    </button>
+                    <button type="button" class="vpc-mini-btn" data-action="atelierTogglePortraitDrawer"
+                            data-tooltip="VPCCARDS.Overview.Portrait.Configure"
+                            aria-label="{{ localize 'VPCCARDS.Overview.Portrait.Configure' }}">
+                        <i class="fa-solid fa-sliders" inert></i>
+                    </button>
+                </div>
+                {{/if}}
+            </div>
+
+            {{#if @root.actor.isOwner}}
+            <div class="vpc-portrait-drawer" {{#unless @root.overview.portraitDrawerOpen}}hidden{{/unless}}>
+                <div class="vpc-drawer-row">
+                    <button type="button" class="vpc-pill-btn" data-action="atelierTogglePortraitFit">
+                        <i class="fa-solid fa-maximize" inert></i>
+                        <span>{{ ifThen (eq @root.overview.portrait.fit "cover") (localize "VPCCARDS.Overview.Portrait.FitCover") (localize "VPCCARDS.Overview.Portrait.FitContain") }}</span>
+                    </button>
+                    <button type="button" class="vpc-pill-btn" data-action="atelierBrowseOverviewArt"
+                            data-tooltip="VPCCARDS.Overview.Portrait.PickCustom">
+                        <i class="fa-solid fa-folder-open" inert></i>
+                        <span>{{ localize "VPCCARDS.Overview.Portrait.ModeCustom" }}</span>
+                    </button>
+                    <button type="button" class="vpc-pill-btn" data-action="atelierResetPortrait"
+                            data-tooltip="VPCCARDS.Overview.Portrait.Reset">
+                        <i class="fa-solid fa-rotate-left" inert></i>
+                    </button>
+                </div>
+                <label class="vpc-mini-slider">
+                    <span>{{ localize "VPCCARDS.Overview.Portrait.Zoom" }}</span>
+                    <input type="range" min="0.6" max="2.4" step="0.05"
+                           data-portrait-Adjust="scale" value="{{ @root.overview.portrait.scale }}">
+                </label>
+                <label class="vpc-mini-slider">
+                    <span>{{ localize "VPCCARDS.Overview.Portrait.PanX" }}</span>
+                    <input type="range" min="-50" max="50" step="1"
+                           data-portrait-Adjust="offsetX" value="{{ @root.overview.portrait.offsetX }}">
+                </label>
+                <label class="vpc-mini-slider">
+                    <span>{{ localize "VPCCARDS.Overview.Portrait.PanY" }}</span>
+                    <input type="range" min="-50" max="50" step="1"
+                           data-portrait-Adjust="offsetY" value="{{ @root.overview.portrait.offsetY }}">
+                </label>
+            </div>
+            {{/if}}
+        </article>
+        {{/if}}
+
+        {{!-- ========================================================= --}}
+        {{!-- 5.2 VITALITY, HP MANAGEMENT & HIT DICE PANEL              --}}
+        {{!-- ========================================================= --}}
+        {{#if (eq panel.id "vitality")}}
+        <article class="vpc-card vpc-panel-vitality {{#if (eq panel.span 'wide')}}vpc-span-wide{{/if}}"
+                 data-panel-id="vitality">
+            <header class="vpc-card-header">
+                <h3>
+                    <i class="fa-solid fa-heart-pulse" inert></i>
+                    <span>{{ localize "VPCCARDS.Overview.Vitality.Title" }}</span>
+                </h3>
+                <div class="vpc-card-header-actions">
+                    {{#if @root.overview.hp.isBloodied}}
+                    <span class="vpc-status-tag vpc-tag-bloodied">{{ localize "VPCCARDS.Overview.Vitality.Bloodied" }}</span>
+                    {{/if}}
+                    {{#if @root.actor.isOwner}}
+                    <button type="button" class="vpc-icon-btn" data-action="showConfiguration" data-config="hitPoints"
+                            data-tooltip="VPCCARDS.Overview.Vitality.ConfigureHP"
+                            aria-label="{{ localize 'VPCCARDS.Overview.Vitality.ConfigureHP' }}">
+                        <i class="fa-solid fa-gear" inert></i>
+                    </button>
+                    {{/if}}
+                </div>
+            </header>
+
+            {{!-- Animated Primary HP Meter --}}
+            <div class="vpc-hp-hero-bar {{#if @root.overview.hp.isBloodied}}is-bloodied{{/if}} {{#if @root.overview.hp.hasReduction}}has-reduction{{/if}}"
+                 style="--vpc-hp-pct: {{ @root.overview.hp.pct }}%;">
+                <div class="vpc-hp-fill"></div>
+                <div class="vpc-hp-overlay">
+                    <span class="vpc-hp-numbers">
+                        <strong>{{ @root.overview.hp.value }}</strong>
+                        <span class="vpc-slash">/</span>
+                        <span>{{ @root.overview.hp.effectiveMax }}</span>
+                    </span>
+                    {{#if @root.overview.hp.temp}}
+                    <span class="vpc-hp-temp-pill">+{{ @root.overview.hp.temp }} {{ localize "DND5E.TMP" }}</span>
+                    {{/if}}
+                </div>
+            </div>
+
+            {{!-- Quick Damage / Heal Bar --}}
+            {{#if @root.actor.isOwner}}
+            <div class="vpc-hp-delta-bar">
+                <button type="button" class="vpc-btn vpc-btn-damage" data-action="atelierApplyDamage">
+                    <i class="fa-solid fa-burst" inert></i>
+                    <span>{{ localize "VPCCARDS.Overview.Vitality.Damage" }}</span>
+                </button>
+                <input type="number" class="vpc-hp-delta-input" min="1" step="1"
+                       placeholder="{{ localize 'VPCCARDS.Overview.Vitality.DeltaPlaceholder' }}"
+                       aria-label="{{ localize 'VPCCARDS.Overview.Vitality.DeltaPlaceholder' }}">
+                <button type="button" class="vpc-btn vpc-btn-heal" data-action="atelierApplyHeal">
+                    <i class="fa-solid fa-hand-holding-medical" inert></i>
+                    <span>{{ localize "VPCCARDS.Overview.Vitality.Heal" }}</span>
+                </button>
+            </div>
+            {{/if}}
+
+            {{!-- Direct HP Field Grid (Current, Max, Temp, Max Bonus, Max Reduction) --}}
+            <div class="vpc-hp-fields-grid">
+                <label class="vpc-stat-field">
+                    <span class="vpc-field-lbl">{{ localize "VPCCARDS.Overview.Vitality.CurrentHP" }}</span>
+                    {{#if @root.actor.isOwner}}
+                    <input type="text" name="system.attributes.hp.value" data-dtype="Number"
+                           inputmode="numeric" value="{{ @root.overview.hp.value }}">
+                    {{else}}
+                    <strong class="vpc-field-val">{{ @root.overview.hp.value }}</strong>
+                    {{/if}}
+                </label>
+
+                <div class="vpc-stat-field vpc-stat-readonly">
+                    <span class="vpc-field-lbl">{{ localize "VPCCARDS.Overview.Vitality.EffectiveMax" }}</span>
+                    <strong class="vpc-field-val">
+                        {{ @root.overview.hp.effectiveMax }}
+                        {{#if @root.overview.hp.showBaseMax}}
+                        <small>({{ @root.overview.hp.max }})</small>
+                        {{/if}}
+                    </strong>
+                </div>
+
+                <label class="vpc-stat-field vpc-field-temp">
+                    <span class="vpc-field-lbl">{{ localize "VPCCARDS.Overview.Vitality.TempHP" }}</span>
+                    {{#if @root.actor.isOwner}}
+                    <input type="text" name="system.attributes.hp.temp" data-dtype="Number"
+                           inputmode="numeric" value="{{ @root.overview.hp.temp }}" placeholder="0">
+                    {{else}}
+                    <strong class="vpc-field-val">{{ @root.overview.hp.temp }}</strong>
+                    {{/if}}
+                </label>
+
+                <label class="vpc-stat-field" data-tooltip="VPCCARDS.Overview.Vitality.MaxBonusHint">
+                    <span class="vpc-field-lbl">{{ localize "VPCCARDS.Overview.Vitality.MaxBonus" }}</span>
+                    {{#if @root.actor.isOwner}}
+                    <input type="text" data-atelier-hp="maxBonus"
+                           value="{{ @root.overview.hp.maxBonus }}" placeholder="0">
+                    {{else}}
+                    <strong class="vpc-field-val">{{ ifThen @root.overview.hp.maxBonus @root.overview.hp.maxBonus "0" }}</strong>
+                    {{/if}}
+                </label>
+
+                <label class="vpc-stat-field vpc-field-reduction" data-tooltip="VPCCARDS.Overview.Vitality.MaxReductionHint">
+                    <span class="vpc-field-lbl">{{ localize "VPCCARDS.Overview.Vitality.MaxReduction" }}</span>
+                    {{#if @root.actor.isOwner}}
+                    <input type="number" min="0" step="1" data-atelier-hp="maxReduction"
+                           value="{{ @root.overview.hp.maxReduction }}" placeholder="0">
+                    {{else}}
+                    <strong class="vpc-field-val">{{ @root.overview.hp.maxReduction }}</strong>
+                    {{/if}}
+                </label>
+
+                {{#if @root.overview.hp.positiveTempMax}}
+                <div class="vpc-stat-field vpc-stat-readonly">
+                    <span class="vpc-field-lbl">{{ localize "VPCCARDS.Overview.Vitality.TempMaxPositive" }}</span>
+                    <strong class="vpc-field-val">+{{ @root.overview.hp.positiveTempMax }}</strong>
+                </div>
+                {{/if}}
+            </div>
+
+            {{!-- Death Saves Strip when at 0 HP --}}
+            {{#if @root.overview.hp.isDown}}
+            <div class="vpc-death-strip">
+                <span class="vpc-death-title">{{ localize "VPCCARDS.Overview.Vitality.DeathSaves" }}</span>
+                <div class="pips" data-prop="system.attributes.death.success">
+                    {{#each @root.overview.death.success}}
+                    <button type="button" class="{{ classes }}" data-action="togglePip" data-n="{{ n }}"
+                            data-tooltip="{{ tooltip }}" aria-label="{{ label }}" aria-pressed="{{ filled }}"></button>
+                    {{/each}}
+                </div>
+                <button type="button" class="vpc-btn vpc-btn-accent {{ @root.rollableClass }}"
+                        data-action="roll" data-type="deathSave" data-tooltip="DND5E.DeathSaveRoll">
+                    <i class="fa-solid fa-skull" inert></i>
+                </button>
+                <div class="pips" data-prop="system.attributes.death.failure">
+                    {{#each @root.overview.death.failure}}
+                    <button type="button" class="{{ classes }}" data-action="togglePip" data-n="{{ n }}"
+                            data-tooltip="{{ tooltip }}" aria-label="{{ label }}" aria-pressed="{{ filled }}"></button>
+                    {{/each}}
+                </div>
+            </div>
+            {{/if}}
+
+            {{!-- Hit Dice by Denomination (supports single & multiclass) --}}
+            <div class="vpc-hd-section">
+                <div class="vpc-subhead">
+                    <span>{{ localize "VPCCARDS.Overview.Vitality.HitDice" }} ({{ @root.system.attributes.hd.value }}/{{ @root.system.attributes.hd.max }})</span>
+                    {{#if @root.actor.isOwner}}
+                    <button type="button" class="vpc-icon-btn" data-action="showConfiguration" data-config="hitDice"
+                            data-tooltip="VPCCARDS.Overview.Vitality.ConfigureHD"
+                            aria-label="{{ localize 'VPCCARDS.Overview.Vitality.ConfigureHD' }}">
+                        <i class="fa-solid fa-gear" inert></i>
+                    </button>
+                    {{/if}}
+                </div>
+                {{#if @root.overview.hitDice.length}}
+                <div class="vpc-hd-chips">
+                    {{#each @root.overview.hitDice}}
+                    <button type="button" class="vpc-hd-chip {{#unless available}}depleted{{/unless}}"
+                            data-action="atelierRollHitDie" data-denomination="{{ denomination }}"
+                            data-tooltip="{{ tooltip }}" {{ disabled (or (not @root.actor.isOwner) (eq available 0)) }}>
+                        <i class="fa-solid fa-dice-d20" inert></i>
+                        <span class="vpc-hd-denom">{{ denomination }}</span>
+                        <span class="vpc-hd-count">{{ available }}/{{ max }}</span>
+                    </button>
+                    {{/each}}
+                </div>
+                {{else}}
+                <p class="vpc-muted-note">{{ localize "VPCCARDS.Overview.Vitality.NoHitDice" }}</p>
+                {{/if}}
+            </div>
+        </article>
+        {{/if}}
+
+        {{!-- ========================================================= --}}
+        {{!-- 5.3 COMBAT STATISTICS & ALL SIX SAVING THROWS PANEL       --}}
+        {{!-- ========================================================= --}}
+        {{#if (eq panel.id "combat")}}
+        <article class="vpc-card vpc-panel-combat {{#if (eq panel.span 'wide')}}vpc-span-wide{{/if}}"
+                 data-panel-id="combat">
+            <header class="vpc-card-header">
+                <h3>
+                    <i class="fa-solid fa-shield-halved" inert></i>
+                    <span>{{ localize "VPCCARDS.Overview.Combat.Title" }}</span>
+                </h3>
+            </header>
+
+            <div class="vpc-combat-medallions">
+                {{!-- Armor Class --}}
+                <div class="vpc-medallion vpc-ac-medallion">
+                    {{#if @root.editable}}
+                    <button type="button" class="vpc-medallion-val unbutton" data-action="showConfiguration"
+                            data-config="armorClass" data-tooltip="DND5E.ARMORCLASS.Action.Configure">
+                        {{ ifThen @root.system.attributes.ac.value @root.system.attributes.ac.value "—" }}
+                    </button>
+                    {{else}}
+                    <div class="vpc-medallion-val" data-attribution="attributes.ac"
+                         data-attribution-caption="DND5E.ArmorClass" data-tooltip-direction="DOWN">
+                        {{ ifThen @root.system.attributes.ac.value @root.system.attributes.ac.value "—" }}
+                    </div>
+                    {{/if}}
+                    <span class="vpc-medallion-lbl">{{ localize "DND5E.AC" }}</span>
+                </div>
+
+                {{!-- Initiative --}}
+                <button type="button" class="vpc-medallion vpc-roll-medallion {{ @root.rollableClass }}"
+                        data-action="roll" data-type="initiative" data-tooltip="DND5E.Initiative">
+                    <span class="vpc-medallion-val">
+                        {{ dnd5e-numberFormat @root.system.attributes.init.total signDisplay="always" }}
+                    </span>
+                    <span class="vpc-medallion-lbl">{{ localize "DND5E.Initiative" }}</span>
+                </button>
+
+                {{!-- Speed --}}
+                <div class="vpc-medallion" data-attribution="attributes.movement">
+                    <span class="vpc-medallion-val">{{ @root.overview.primarySpeed.value }}<small>{{ @root.overview.primarySpeed.units }}</small></span>
+                    <span class="vpc-medallion-lbl">{{ @root.overview.primarySpeed.label }}</span>
+                </div>
+
+                {{!-- Proficiency Bonus --}}
+                <div class="vpc-medallion">
+                    <span class="vpc-medallion-val">{{ dnd5e-numberFormat @root.system.attributes.prof signDisplay="always" }}</span>
+                    <span class="vpc-medallion-lbl">{{ localize "DND5E.Proficiency" }}</span>
+                </div>
+            </div>
+
+            {{#if @root.overview.secondarySpeeds.length}}
+            <div class="vpc-speed-pills">
+                {{#each @root.overview.secondarySpeeds}}
+                <span class="vpc-micro-pill">{{ label }} {{ value }} {{ units }}</span>
+                {{/each}}
+            </div>
+            {{/if}}
+
+            {{!-- All Six Saving Throws (+ optional / Concentration) --}}
+            <div class="vpc-subhead">
+                <span>{{ localize "VPCCARDS.Overview.Combat.SavingThrows" }}</span>
+            </div>
+            <div class="vpc-saves-grid">
+                {{#each @root.overview.saves}}
+                <div class="vpc-save-tile prof-{{ profClass }} {{#if isConcentration}}is-concentration{{/if}}"
+                     data-ability="{{ key }}">
+                    <a class="vpc-save-roll saving-throw {{ @root.rollableClass }}"
+                       data-action="roll" data-type="ability" data-tooltip="{{ label }}">
+                        <span class="vpc-prof-dot" data-tooltip="{{ hover }}" aria-hidden="true"></span>
+                        <span class="vpc-save-abbr">{{ abbr }}</span>
+                        <span class="vpc-save-mod">{{ dnd5e-formatModifier mod }}</span>
+                    </a>
+                </div>
+                {{/each}}
+            </div>
+        </article>
+        {{/if}}
+
+        {{!-- ========================================================= --}}
+        {{!-- 5.4 FIVE SIGNATURE QUICK SKILL ROLLS PANEL                --}}
+        {{!-- ========================================================= --}}
+        {{#if (eq panel.id "skills")}}
+        <article class="vpc-card vpc-panel-skills {{#if (eq panel.span 'wide')}}vpc-span-wide{{/if}}"
+                 data-panel-id="skills">
+            <header class="vpc-card-header">
+                <h3>
+                    <i class="fa-solid fa-compass" inert></i>
+                    <span>{{ localize "VPCCARDS.Overview.QuickSkills.Title" }}</span>
+                </h3>
+            </header>
+
+            <div class="vpc-quick-skills-list">
+                {{#each @root.overview.quickSkills}}
+                <div class="vpc-quick-skill prof-{{ profClass }}" data-key="{{ key }}">
+                    <a class="vpc-quick-skill-btn {{ @root.rollableClass }} skill-name"
+                       data-action="roll" data-type="skill"
+                       {{#if reference}}data-reference-tooltip="{{ reference }}"{{/if}}>
+                        <span class="vpc-prof-pip" data-tooltip="{{ hover }}" aria-label="{{ hover }}"></span>
+                        <span class="vpc-qskill-main">
+                            <span class="vpc-qskill-name">{{ label }}</span>
+                            <span class="vpc-qskill-ability">{{ abilityAbbr }}</span>
+                        </span>
+                        <span class="vpc-qskill-passive" data-tooltip="DND5E.Passive">
+                            {{ localize "VPCCARDS.Overview.QuickSkills.PassiveAbbr" }} {{ passive }}
+                        </span>
+                        <span class="vpc-qskill-mod">{{ dnd5e-formatModifier total }}</span>
+                    </a>
+                </div>
+                {{/each}}
+            </div>
+        </article>
+        {{/if}}
+
+        {{!-- ========================================================= --}}
+        {{!-- 5.5 FIVE CUSTOMIZABLE FAVORITE SLOTS PANEL                --}}
+        {{!-- ========================================================= --}}
+        {{#if (eq panel.id "favorites")}}
+        <article class="vpc-card vpc-panel-favorites {{#if (eq panel.span 'wide')}}vpc-span-wide{{/if}}"
+                 data-panel-id="favorites">
+            <header class="vpc-card-header">
+                <div>
+                    <h3>
+                        <i class="fa-solid fa-gem" inert></i>
+                        <span>{{ localize "VPCCARDS.Overview.Favorites.Title" }}</span>
+                    </h3>
+                    <p class="vpc-card-sub">{{ localize "VPCCARDS.Overview.Favorites.Subtitle" }}</p>
+                </div>
+            </header>
+
+            <div class="vpc-relic-slots" role="list">
+                {{#each @root.overview.favoriteSlots}}
+                <div class="vpc-relic-slot {{#if isEmpty}}is-empty{{/if}} {{#if isMissing}}is-missing{{/if}}"
+                     role="listitem" data-slot-index="{{ index }}"
+                     {{#if itemId}}data-item-id="{{ itemId }}"{{/if}}
+                     {{#if uuid}}data-uuid="{{ fullUuid }}"{{/if}}
+                     {{#if occupied}}draggable="true"{{/if}}>
+
+                    <span class="vpc-slot-numeral">{{ numeral }}</span>
+
+                    {{#if isEmpty}}
+                    <button type="button" class="vpc-slot-empty-btn" data-action="atelierAssignSlot"
+                            data-slot="{{ index }}" {{ disabled (not @root.actor.isOwner) }}>
+                        <i class="fa-solid fa-plus" inert></i>
+                        <span>{{ localize "VPCCARDS.Overview.Favorites.EmptySlot" }}</span>
+                    </button>
+
+                    {{else if isMissing}}
+                    <div class="vpc-slot-missing">
+                        <i class="fa-solid fa-link-slash" inert></i>
+                        <div class="vpc-slot-meta">
+                            <span class="vpc-slot-title">{{ localize "VPCCARDS.Overview.Favorites.MissingTitle" }}</span>
+                            <span class="vpc-slot-sub">{{ missingText }}</span>
+                        </div>
+                        {{#if @root.actor.isOwner}}
+                        <div class="vpc-slot-toolbar">
+                            <button type="button" class="vpc-slot-tool" data-action="atelierAssignSlot" data-slot="{{ index }}"
+                                    data-tooltip="VPCCARDS.Overview.Favorites.Replace">
+                                <i class="fa-solid fa-arrows-rotate" inert></i>
+                            </button>
+                            <button type="button" class="vpc-slot-tool vpc-tool-danger" data-action="atelierClearSlot" data-slot="{{ index }}"
+                                    data-tooltip="VPCCARDS.Overview.Favorites.Clear">
+                                <i class="fa-solid fa-xmark" inert></i>
+                            </button>
+                        </div>
+                        {{/if}}
+                    </div>
+
+                    {{else}}
+                    <button type="button" class="vpc-slot-use-btn {{#if itemId}}item-tooltip{{/if}} {{ @root.rollableClass }}"
+                            data-action="atelierUseSlot" data-slot="{{ index }}">
+                        <img class="vpc-slot-icon" src="{{ img }}" alt="{{ name }}">
+                        <div class="vpc-slot-meta">
+                            <span class="vpc-slot-title">{{ name }}</span>
+                            {{#if subtitle}}
+                            <span class="vpc-slot-sub">{{{ subtitle }}}</span>
+                            {{/if}}
+                        </div>
+                        {{#if badge}}
+                        <span class="vpc-slot-badge">{{ badge }}</span>
+                        {{/if}}
+                    </button>
+
+                    {{#if @root.actor.isOwner}}
+                    <div class="vpc-slot-toolbar">
+                        <button type="button" class="vpc-slot-tool" data-action="atelierMoveSlot"
+                                data-slot="{{ index }}" data-dir="-1"
+                                data-tooltip="VPCCARDS.Overview.Favorites.MoveLeft" {{ disabled isFirst }}>
+                            <i class="fa-solid fa-chevron-left" inert></i>
+                        </button>
+                        <button type="button" class="vpc-slot-tool" data-action="atelierMoveSlot"
+                                data-slot="{{ index }}" data-dir="1"
+                                data-tooltip="VPCCARDS.Overview.Favorites.MoveRight" {{ disabled isLast }}>
+                            <i class="fa-solid fa-chevron-right" inert></i>
+                        </button>
+                        <button type="button" class="vpc-slot-tool" data-action="atelierOpenSlotSheet"
+                                data-slot="{{ index }}" data-tooltip="VPCCARDS.Overview.Favorites.OpenSheet">
+                            <i class="fa-solid fa-up-right-from-square" inert></i>
+                        </button>
+                        <button type="button" class="vpc-slot-tool" data-action="atelierAssignSlot"
+                                data-slot="{{ index }}" data-tooltip="VPCCARDS.Overview.Favorites.Replace">
+                            <i class="fa-solid fa-arrows-rotate" inert></i>
+                        </button>
+                        <button type="button" class="vpc-slot-tool vpc-tool-danger" data-action="atelierClearSlot"
+                                data-slot="{{ index }}" data-tooltip="VPCCARDS.Overview.Favorites.Clear">
+                            <i class="fa-solid fa-xmark" inert></i>
+                        </button>
+                    </div>
+                    {{/if}}
+                    {{/if}}
+
+                </div>
+                {{/each}}
+            </div>
+        </article>
+        {{/if}}
+
+        {{/if}}
+        {{/each}}
+    </div>
+
+</section>

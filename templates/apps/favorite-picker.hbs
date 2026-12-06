@@ -1,0 +1,39 @@
+<div class="vpc-dialog-shell">
+    <div class="vpc-picker-toolbar">
+        <div class="vpc-search-box">
+            <i class="fa-solid fa-magnifying-glass" inert></i>
+            <input type="search" class="vpc-picker-search" value="{{ query }}"
+                   placeholder="{{ localize 'VPCCARDS.Picker.SearchPlaceholder' }}" autocomplete="off">
+        </div>
+        <div class="vpc-category-pills">
+            {{#each categories}}
+            <button type="button" class="vpc-pill-btn {{#if active}}active{{/if}}"
+                    data-action="filterCategory" data-category="{{ id }}">
+                {{ localize label }}
+            </button>
+            {{/each}}
+        </div>
+    </div>
+
+    <ul class="vpc-picker-list unlist">
+        {{#each candidates}}
+        <li class="vpc-picker-item" data-uuid="{{ uuid }}" data-doc-type="{{ docType }}"
+            data-category="{{ category }}" data-name="{{ name }}" data-img="{{ img }}"
+            data-search="{{ searchText }}">
+            <img class="vpc-picker-icon" src="{{ img }}" alt="{{ name }}">
+            <div class="vpc-picker-meta">
+                <span class="vpc-picker-title">{{ name }}</span>
+                <span class="vpc-picker-sub">{{ subtitle }}</span>
+            </div>
+            <button type="button" class="vpc-btn vpc-btn-accent" data-action="selectCandidate">
+                <i class="fa-solid fa-thumbtack" inert></i>
+                <span>{{ localize "VPCCARDS.Picker.Select" }}</span>
+            </button>
+        </li>
+        {{/each}}
+    </ul>
+
+    <p class="vpc-picker-empty" {{#if candidates.length}}hidden{{/if}}>
+        {{ localize "VPCCARDS.Picker.NoMatches" }}
+    </p>
+</div>

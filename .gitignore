@@ -1,0 +1,13 @@
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Build & Release artifacts
+dist/
+module.zip
+node_modules/
+npm-debug.log*

@@ -1,0 +1,95 @@
+<header class="sheet-header vpc-sheet-header">
+
+    {{!-- Name & Class/Subclass --}}
+    <div class="left optional-ability-{{ abilityRows.optional }}">
+        {{#if editable}}
+        <input type="text" name="name" class="document-name uninput" value="{{ actor._source.name }}"
+               aria-label="{{ localize 'Name' }}">
+        {{else}}
+        <div class="document-name">{{ actor.name }}</div>
+        {{/if}}
+
+        <div class="class roboto-upper vpc-header-classline">
+            <span>{{ labels.class }}</span>
+            {{#if atelierHeader.subclassesLabel}}
+            <span class="vpc-header-subclasses">&bull; {{ atelierHeader.subclassesLabel }}</span>
+            {{/if}}
+        </div>
+    </div>
+
+    {{!-- Level, Inspiration, Rests, Level Up, Studio & XP --}}
+    <div class="right">
+
+        {{!-- Level --}}
+        <div class="level-badge badge" aria-label="{{ localize 'DND5E.LevelNumber' level=system.details.level }}">
+            {{ system.details.level }}
+        </div>
+
+        {{!-- Inspiration --}}
+        <button type="button" class="inspiration unbutton" data-action="toggleInspiration"
+                aria-label="{{ localize 'DND5E.Inspiration' }}" data-tooltip="DND5E.Inspiration"
+                aria-pressed="{{ system.attributes.inspiration }}"></button>
+
+        {{!-- Epic Boons --}}
+        {{#if system.details.xp.boonsEarned}}
+        <div class="boon-badge badge" data-tooltip="{{ epicBoonsEarned }}" aria-label="{{ epicBoonsEarned }}">
+            {{ dnd5e-numberFormat system.details.xp.boonsEarned numerals=true }}
+        </div>
+        {{/if}}
+
+        <div>
+            {{!-- Rests, Level Up & Atelier Studio --}}
+            <div class="sheet-header-buttons vpc-header-actions">
+                {{#if showRests}}
+                {{#each CONFIG.restTypes}}
+                <button type="button" class="{{ @key }}-rest gold-button" data-action="rest" data-type="{{ @key }}"
+                        data-tooltip aria-label="{{ localize label }}">
+                    <i class="{{ icon }}" inert></i>
+                </button>
+                {{/each}}
+                {{/if}}
+
+                {{#if atelierHeader.showLevelUp}}
+                <button type="button"
+                        class="gold-button vpc-levelup-btn {{#if atelierHeader.levelUpReady}}is-ready{{/if}}"
+                        data-action="atelierLevelUp"
+                        data-tooltip="{{ atelierHeader.levelUpTooltip }}"
+                        aria-label="{{ atelierHeader.levelUpTooltip }}"
+                        {{ disabled atelierHeader.atMaxLevel }}>
+                    <i class="fa-solid fa-angles-up" inert></i>
+                </button>
+                {{/if}}
+
+                {{#if atelierHeader.canCustomize}}
+                <button type="button" class="gold-button vpc-studio-trigger always-interactive"
+                        data-action="openAtelierStudio"
+                        data-tooltip="VPCCARDS.Header.OpenStudio"
+                        aria-label="{{ localize 'VPCCARDS.Header.OpenStudio' }}">
+                    <i class="fa-solid fa-palette" inert></i>
+                </button>
+                {{/if}}
+            </div>
+
+            {{!-- XP Bar (only when world uses XP advancement) --}}
+            {{#if showExperience}}
+            {{#with system.details.xp}}
+            <div class="xp-label roboto-upper">
+                {{#if @root.editable}}
+                <input type="text" name="system.details.xp.value" class="value uninput" data-dtype="Number"
+                       value="{{ value }}">
+                {{else}}
+                <span class="value">{{ dnd5e-numberFormat value }}</span>
+                {{/if}}
+                {{#unless @root.epicBoonsEarned}}
+                <span class="separator">&sol;</span>
+                <span class="max">{{ dnd5e-numberFormat max }}</span>
+                {{/unless}}
+            </div>
+            <div class="xp-bar" role="meter" aria-label="{{ localize 'DND5E.ExperiencePoints.Progress' }}"
+                 aria-valuemin="{{ min }}" aria-valuenow="{{ value }}" aria-valuemax="{{ max }}"
+                 aria-valuetext="{{ pct }}%" style="--bar-percentage: {{ pct }}%;"></div>
+            {{/with}}
+            {{/if}}
+        </div>
+    </div>
+</header>

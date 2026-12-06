@@ -1,0 +1,1899 @@
+/* ============================================================================
+ * VPC Cards — Character Atelier
+ * Target: Foundry Virtual Tabletop V14 (14.367) + D&D5e 6.1.2
+ * Strictly scoped to `.vpc-atelier-sheet` and `.vpc-atelier-app` (zero global leakage).
+ * ============================================================================ */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet {
+  /* Core Theme Tokens (overridden dynamically per theme or custom palette) */
+  --vpc-accent: #d6b05c;
+  --vpc-accent-alt: #9e2a2b;
+  --vpc-surface: #1f1916;
+  --vpc-surface-elevated: color-mix(in oklab, var(--vpc-surface) 86%, var(--vpc-accent) 14%);
+  --vpc-bg: #14100e;
+  --vpc-border: #b89040;
+  --vpc-border-soft: color-mix(in oklab, var(--vpc-border) 38%, transparent);
+  --vpc-text: #f3ead8;
+  --vpc-text-muted: #bfb099;
+  --vpc-glow: color-mix(in oklab, var(--vpc-accent) 45%, transparent);
+  --vpc-danger: #c93b3b;
+  --vpc-heal: #4ca965;
+  --vpc-temp: #4ea8de;
+  --vpc-font-heading: "Modesto Condensed", "Roboto Slab", Georgia, serif;
+  --vpc-font-body: "Roboto", "Signika", sans-serif;
+  --vpc-font-scale: 1;
+  --vpc-font-weight: normal;
+  --vpc-gap: 12px;
+  --vpc-card-pad: 12px;
+  --vpc-radius: 8px;
+
+  /* Harmonize D&D5e 6.1.2 internal tokens within this sheet only */
+  --dnd5e-color-gold: var(--vpc-accent);
+  --dnd5e-border-gold: 1px solid var(--vpc-border);
+  --dnd5e-background-card: var(--vpc-surface);
+  --dnd5e-background-alt-1: color-mix(in oklab, var(--vpc-bg) 82%, var(--vpc-surface) 18%);
+  --dnd5e-background-alt-2: var(--vpc-surface);
+  --color-text-primary: var(--vpc-text);
+  --color-text-secondary: var(--vpc-text-muted);
+
+  font-family: var(--vpc-font-body);
+  font-weight: var(--vpc-font-weight);
+  color: var(--vpc-text);
+}
+
+/* ----------------------------------------------------------------------------
+ * Theme-Specific Atmospheric Motifs (Independent of Layout!)
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-theme="gilded-grimoire"] {
+  --vpc-header-gradient: radial-gradient(ellipse at top left, rgb(158 42 43 / 36%), transparent 60%),
+    linear-gradient(135deg, #271b15 0%, #15100d 65%, #231811 100%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-theme="gothic-reliquary"] {
+  --vpc-radius: 4px;
+  --vpc-header-gradient: radial-gradient(circle at 80% 20%, rgb(184 29 51 / 32%), transparent 55%),
+    linear-gradient(160deg, #1b1b22 0%, #0d0d12 70%, #19131a 100%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-theme="astral-arcanum"] {
+  --vpc-radius: 10px;
+  --vpc-header-gradient: radial-gradient(circle at 25% 20%, rgb(106 212 245 / 25%), transparent 55%),
+    radial-gradient(circle at 85% 75%, rgb(212 175 95 / 20%), transparent 50%),
+    linear-gradient(145deg, #13203b 0%, #091020 70%, #111b33 100%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-theme="sylvan-verdance"] {
+  --vpc-radius: 10px;
+  --vpc-header-gradient: radial-gradient(ellipse at top, rgb(134 201 122 / 24%), transparent 60%),
+    linear-gradient(145deg, #1a291e 0%, #0d1510 70%, #172318 100%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-theme="infernal-brass"] {
+  --vpc-radius: 6px;
+  --vpc-header-gradient: radial-gradient(ellipse at bottom right, rgb(232 131 58 / 30%), transparent 60%),
+    linear-gradient(145deg, #2b1611 0%, #120907 70%, #24110d 100%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-theme="ivory-minimalist"] {
+  --vpc-radius: 6px;
+  --vpc-header-gradient: linear-gradient(135deg, #e7decb 0%, #f5efe3 60%, #e4d9c3 100%);
+  --color-text-light-0: #231d16;
+  --color-text-title: #231d16;
+}
+
+/* ----------------------------------------------------------------------------
+ * Density Modes (Compact / Normal / Expanded)
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-density="compact"] {
+  --vpc-gap: 8px;
+  --vpc-card-pad: 9px;
+  --dnd5e-sheet-header-height: 146px;
+  --dnd5e-sheet-sidebar-width: 210px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-density="expanded"] {
+  --vpc-gap: 16px;
+  --vpc-card-pad: 16px;
+  --dnd5e-sheet-sidebar-width: 248px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Sheet Shell, Custom Background & Standard Tabs Enhancement
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .sheet-body {
+  background: var(--vpc-bg);
+  border-top: 1px solid var(--vpc-border-soft);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet.vpc-has-custom-bg .sheet-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--vpc-custom-bg-image) no-repeat center / cover;
+  opacity: var(--vpc-custom-bg-opacity, 0.35);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .sheet-body > .main-content {
+  z-index: 1;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-sheet-header {
+  background: var(--vpc-header-gradient, var(--dnd5e-character-header-image));
+  border-bottom: 2px solid var(--vpc-border);
+  box-shadow: inset 0 -12px 24px rgb(0 0 0 / 28%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-sheet-header .document-name {
+  font-family: var(--vpc-font-heading);
+  color: var(--vpc-text);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-header-classline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-header-subclasses {
+  color: var(--vpc-text-muted);
+  font-size: 0.85em;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-levelup-btn.is-ready,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-chip-levelup.is-ready {
+  border-color: var(--vpc-accent);
+  box-shadow: 0 0 12px var(--vpc-glow);
+  animation: vpc-pulse-glow 2.4s infinite ease-in-out;
+}
+
+@keyframes vpc-pulse-glow {
+  0%, 100% { box-shadow: 0 0 6px var(--vpc-glow); }
+  50% { box-shadow: 0 0 16px var(--vpc-accent); }
+}
+
+/* ----------------------------------------------------------------------------
+ * OVERVIEW TAB EXCLUSIVITY (Requirement 2 & 5):
+ * Hide Persistent Header, Left Sidebar, Ability Score Banner & Create Button
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet.tab-overview .sheet-header {
+  display: none !important;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet.tab-overview .sheet-body {
+  margin-top: 32px;
+  mask-image: none;
+  border-top: none;
+  border-radius: 6px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet.tab-overview .sheet-body > .main-content {
+  grid-template-columns: minmax(0, 1fr) !important;
+  padding: 12px 14px 16px !important;
+  gap: 0;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet.tab-overview .sheet-body > .main-content > .sidebar,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet.tab-overview .ability-scores,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet.tab-overview .window-content > .create-child {
+  display: none !important;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet.tab-overview nav.tabs {
+  top: 2.75rem;
+}
+
+/* ----------------------------------------------------------------------------
+ * Overview Dashboard Banner & Decorative Card System
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-overview-tab.active {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vpc-gap);
+  container-type: inline-size;
+  font-size: calc(1rem * var(--vpc-font-scale));
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-overview-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--vpc-radius);
+  background: var(--vpc-header-gradient, var(--vpc-surface));
+  border: 1px solid var(--vpc-border);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  position: relative;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-banner-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-level-medallion {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  border-radius: 50%;
+  border: 2px solid var(--vpc-accent);
+  background: radial-gradient(circle, var(--vpc-surface-elevated), var(--vpc-bg));
+  box-shadow: 0 0 12px var(--vpc-glow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-lvl-num {
+  font-family: var(--vpc-font-heading);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--vpc-text);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-lvl-lbl {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-banner-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-banner-name,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-banner-name-input {
+  margin: 0;
+  font-family: var(--vpc-font-heading);
+  font-size: 1.9rem;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  color: var(--vpc-text);
+  border: none;
+  background: transparent;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-banner-name-input {
+  border-bottom: 1px dashed var(--vpc-border);
+  padding: 2px 6px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-banner-lineage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--vpc-text-muted);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-banner-classes {
+  color: var(--vpc-accent);
+  font-weight: 600;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-banner-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  height: auto;
+  border-radius: 999px;
+  border: 1px solid var(--vpc-border-soft);
+  background: color-mix(in oklab, var(--vpc-surface) 88%, black 12%);
+  color: var(--vpc-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-chip-btn:hover:not(:disabled) {
+  border-color: var(--vpc-accent);
+  box-shadow: 0 0 10px var(--vpc-glow);
+  transform: translateY(-1px);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-inspiration-chip.active {
+  background: linear-gradient(135deg, color-mix(in oklab, var(--vpc-accent) 32%, var(--vpc-surface)), var(--vpc-surface));
+  border-color: var(--vpc-accent);
+  color: var(--vpc-accent);
+  box-shadow: 0 0 12px var(--vpc-glow);
+}
+
+/* ----------------------------------------------------------------------------
+ * Independent Overview Layout Presets (Requirement 14)
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--vpc-gap);
+  align-items: stretch;
+}
+
+/* Classic Atelier: Portrait (4 cols), Vitality (8 cols), Combat (7 cols), Skills (5 cols), Favorites (12 cols) */
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="classic-atelier"] .vpc-panel-portrait { grid-column: span 4; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="classic-atelier"] .vpc-panel-vitality { grid-column: span 8; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="classic-atelier"] .vpc-panel-combat { grid-column: span 7; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="classic-atelier"] .vpc-panel-skills { grid-column: span 5; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="classic-atelier"] .vpc-panel-favorites { grid-column: span 12; }
+
+/* Tactical Command: Vitality & Combat top-priority, compact portrait + skills below, Favorites prominent */
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="tactical-command"] .vpc-panel-vitality { grid-column: span 7; order: 1; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="tactical-command"] .vpc-panel-combat { grid-column: span 5; order: 2; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="tactical-command"] .vpc-panel-favorites { grid-column: span 12; order: 3; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="tactical-command"] .vpc-panel-portrait { grid-column: span 5; order: 4; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="tactical-command"] .vpc-panel-skills { grid-column: span 7; order: 5; }
+
+/* Grand Tarot Showcase: Tall showcase portrait card spanning 2 rows on left */
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="portrait-showcase"] .vpc-panel-portrait {
+  grid-column: span 5;
+  grid-row: span 2;
+}
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="portrait-showcase"] .vpc-panel-vitality { grid-column: span 7; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="portrait-showcase"] .vpc-panel-combat { grid-column: span 7; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="portrait-showcase"] .vpc-panel-skills { grid-column: span 12; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="portrait-showcase"] .vpc-panel-favorites { grid-column: span 12; }
+
+/* Wide Horizon: Balanced 3-zone panoramic arrangement */
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="wide-chronicle"] .vpc-panel-portrait { grid-column: span 4; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="wide-chronicle"] .vpc-panel-vitality { grid-column: span 4; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="wide-chronicle"] .vpc-panel-combat { grid-column: span 4; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="wide-chronicle"] .vpc-panel-skills { grid-column: span 5; }
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet[data-vpc-layout="wide-chronicle"] .vpc-panel-favorites { grid-column: span 7; }
+
+/* Explicit Studio full-width override */
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-overview-grid > .vpc-card.vpc-span-wide {
+  grid-column: 1 / -1;
+}
+
+@container (max-width: 720px) {
+  .dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-overview-grid > .vpc-card {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * Decorative Atelier Card Container & Corner Filigree
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--vpc-card-pad);
+  border-radius: var(--vpc-radius);
+  background: linear-gradient(180deg, var(--vpc-surface-elevated) 0%, var(--vpc-surface) 100%);
+  border: 1px solid var(--vpc-border-soft);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 28%), inset 0 1px 0 rgb(255 255 255 / 5%);
+  overflow: hidden;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-card::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in oklab, var(--vpc-border) 18%, transparent);
+  border-radius: calc(var(--vpc-radius) - 2px);
+  pointer-events: none;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--vpc-border-soft);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-card-header h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--vpc-font-heading);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vpc-accent);
+  border: none;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-card-sub {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  color: var(--vpc-text-muted);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--vpc-text-muted);
+  margin-top: 2px;
+}
+
+/* ----------------------------------------------------------------------------
+ * 5.1 Portrait Stage & 8 Decorative Frames
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage {
+  position: relative;
+  flex: 1;
+  min-height: 270px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: radial-gradient(circle at center, var(--vpc-surface-elevated), var(--vpc-bg));
+  border-radius: calc(var(--vpc-radius) - 2px);
+  overflow: hidden;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-viewport {
+  width: 100%;
+  height: 100%;
+  min-height: 270px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-viewport > img,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-viewport > video {
+  width: 100%;
+  height: 100%;
+  max-height: 440px;
+  border: none;
+  object-fit: cover;
+  object-position: center top;
+  transform: translate(var(--vpc-portrait-x, 0%), var(--vpc-portrait-y, 0%)) scale(var(--vpc-portrait-scale, 1));
+  transform-origin: center center;
+  transition: transform 90ms ease-out;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.fit-contain .vpc-portrait-viewport > img,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.fit-contain .vpc-portrait-viewport > video {
+  object-fit: contain;
+  object-position: center center;
+}
+
+/* Portrait Frame Styles */
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-ornament {
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  border: 2px solid var(--vpc-accent);
+  box-shadow: inset 0 0 18px rgb(0 0 0 / 55%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.frame-gilded-arch .vpc-portrait-ornament {
+  border-radius: 120px 120px 8px 8px;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--vpc-surface) 75%, transparent), inset 0 0 22px rgb(0 0 0 / 60%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.frame-tarot-card .vpc-portrait-ornament {
+  inset: 10px;
+  border-width: 3px;
+  border-style: double;
+  border-radius: 12px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.frame-arcane-astrolabe .vpc-portrait-viewport {
+  clip-path: circle(45% at 50% 48%);
+}
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.frame-arcane-astrolabe .vpc-portrait-ornament {
+  width: 220px;
+  height: 220px;
+  margin: auto;
+  border-radius: 50%;
+  border: 2px dashed var(--vpc-accent);
+  box-shadow: 0 0 18px var(--vpc-glow);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.frame-gothic-crest .vpc-portrait-ornament {
+  clip-path: polygon(10% 0%, 90% 0%, 100% 10%, 100% 78%, 50% 100%, 0% 78%, 0% 10%);
+  background: linear-gradient(180deg, transparent 85%, rgb(0 0 0 / 35%));
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.frame-sylvan-wreath .vpc-portrait-ornament {
+  border-radius: 36px 8px 36px 8px;
+  border: 2px solid var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.frame-obsidian-hex .vpc-portrait-viewport,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.frame-obsidian-hex .vpc-portrait-ornament {
+  clip-path: polygon(16% 0%, 84% 0%, 100% 16%, 100% 84%, 84% 100%, 16% 100%, 0% 84%, 0% 16%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.frame-minimal-bevel .vpc-portrait-ornament {
+  inset: 4px;
+  border-width: 1px;
+  border-radius: 4px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage.frame-frameless .vpc-portrait-ornament {
+  display: none;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-quickbar {
+  position: absolute;
+  inset: auto 8px 8px 8px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 160ms ease, transform 160ms ease;
+  z-index: 2;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage:hover .vpc-portrait-quickbar,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-stage:focus-within .vpc-portrait-quickbar {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  height: auto;
+  border-radius: 6px;
+  background: rgb(10 10 12 / 82%);
+  border: 1px solid var(--vpc-border);
+  color: #f6efe2;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-portrait-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--vpc-bg) 75%, var(--vpc-surface));
+  border: 1px solid var(--vpc-border-soft);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-drawer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-mini-slider {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--vpc-text-muted);
+}
+
+/* ----------------------------------------------------------------------------
+ * 5.2 Vitality Sanctum, HP Controls & Hit Dice Rack
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hp-hero-bar {
+  position: relative;
+  height: 38px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--vpc-bg) 88%, black 12%);
+  border: 1px solid var(--vpc-border);
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 55%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--vpc-hp-pct, 100%);
+  background: linear-gradient(90deg, #2b6e44 0%, var(--vpc-heal) 100%);
+  transition: width 260ms ease;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hp-hero-bar.is-bloodied .vpc-hp-fill {
+  background: linear-gradient(90deg, #7d1d22 0%, var(--vpc-danger) 100%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hp-hero-bar.has-reduction {
+  border-color: #b05cd6;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hp-overlay {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 85%);
+  font-size: 1.05rem;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hp-temp-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(25 75 115 / 85%);
+  border: 1px solid var(--vpc-temp);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-status-tag.vpc-tag-bloodied {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--vpc-danger) 28%, transparent);
+  border: 1px solid var(--vpc-danger);
+  color: #ff9a9a;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hp-delta-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hp-delta-input {
+  text-align: center;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--vpc-border-soft);
+  background: color-mix(in oklab, var(--vpc-bg) 75%, var(--vpc-surface));
+  color: var(--vpc-text);
+  font-weight: 600;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hp-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 6px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-stat-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--vpc-bg) 65%, var(--vpc-surface));
+  border: 1px solid var(--vpc-border-soft);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-field-lbl {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vpc-text-muted);
+  text-align: center;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-stat-field input {
+  width: 100%;
+  height: 26px;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--vpc-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-stat-field input:hover,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-stat-field input:focus {
+  border-color: var(--vpc-accent);
+  box-shadow: 0 0 6px var(--vpc-glow);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-field-val {
+  font-size: 0.98rem;
+  line-height: 26px;
+  color: var(--vpc-text);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-death-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--vpc-danger) 16%, var(--vpc-bg));
+  border: 1px solid var(--vpc-danger);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hd-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid var(--vpc-border);
+  background: color-mix(in oklab, var(--vpc-surface-elevated) 80%, var(--vpc-bg));
+  color: var(--vpc-text);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hd-chip:hover:not(:disabled) {
+  border-color: var(--vpc-accent);
+  box-shadow: 0 0 10px var(--vpc-glow);
+  transform: translateY(-1px);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hd-chip.depleted {
+  opacity: 0.45;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-hd-denom {
+  color: var(--vpc-accent);
+}
+
+/* ----------------------------------------------------------------------------
+ * 5.3 Combat Medallions & All Six Saving Throws
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-combat-medallions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-medallion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 6px;
+  border-radius: var(--vpc-radius);
+  background: radial-gradient(circle at top, var(--vpc-surface-elevated), color-mix(in oklab, var(--vpc-bg) 80%, var(--vpc-surface)));
+  border: 1px solid var(--vpc-border);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+  text-align: center;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-ac-medallion {
+  border-width: 2px;
+  border-color: var(--vpc-accent);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--vpc-accent) 20%, transparent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-roll-medallion {
+  cursor: pointer;
+  height: auto;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-roll-medallion:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 12px var(--vpc-glow);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-medallion-val {
+  font-family: var(--vpc-font-heading);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--vpc-text);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-medallion-val small {
+  font-size: 0.65em;
+  margin-left: 2px;
+  color: var(--vpc-text-muted);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-medallion-lbl {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-speed-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-micro-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--vpc-bg) 70%, var(--vpc-surface));
+  border: 1px solid var(--vpc-border-soft);
+  font-size: 0.7rem;
+  color: var(--vpc-text-muted);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-saves-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-save-tile {
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--vpc-bg) 62%, var(--vpc-surface));
+  border: 1px solid var(--vpc-border-soft);
+  transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-save-tile.is-concentration {
+  grid-column: 1 / -1;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-save-tile:hover {
+  border-color: var(--vpc-accent);
+  box-shadow: 0 0 8px var(--vpc-glow);
+  transform: translateY(-1px);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-save-roll {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 9px;
+  color: var(--vpc-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-prof-dot,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-prof-pip {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--vpc-border);
+  background: transparent;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet :is(.prof-half) :is(.vpc-prof-dot, .vpc-prof-pip) {
+  background: linear-gradient(90deg, var(--vpc-accent) 50%, transparent 50%);
+  border-color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet :is(.prof-full) :is(.vpc-prof-dot, .vpc-prof-pip) {
+  background: var(--vpc-accent);
+  border-color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet :is(.prof-double) :is(.vpc-prof-dot, .vpc-prof-pip) {
+  background: var(--vpc-accent);
+  border-color: var(--vpc-accent);
+  box-shadow: 0 0 0 2px var(--vpc-surface), 0 0 0 3.5px var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-save-abbr {
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex: 1;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-save-mod {
+  font-family: var(--vpc-font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--vpc-accent);
+}
+
+/* ----------------------------------------------------------------------------
+ * 5.4 Five Quick Skill Roll Buttons
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-quick-skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-quick-skill {
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--vpc-bg) 60%, var(--vpc-surface));
+  border: 1px solid var(--vpc-border-soft);
+  transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-quick-skill:hover {
+  border-color: var(--vpc-accent);
+  box-shadow: 0 0 10px var(--vpc-glow);
+  transform: translateX(2px);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-quick-skill-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  color: var(--vpc-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-qskill-main {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-qskill-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-qskill-ability {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: var(--vpc-text-muted);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-qskill-passive {
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--vpc-surface) 80%, black 20%);
+  color: var(--vpc-text-muted);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-qskill-mod {
+  font-family: var(--vpc-font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  min-width: 30px;
+  text-align: right;
+  color: var(--vpc-accent);
+}
+
+/* ----------------------------------------------------------------------------
+ * 5.5 Five Customizable Relic Favorite Slots
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-relic-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@container (max-width: 680px) {
+  .dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-relic-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-relic-slot {
+  position: relative;
+  min-height: 118px;
+  border-radius: var(--vpc-radius);
+  background: radial-gradient(circle at top, var(--vpc-surface-elevated), color-mix(in oklab, var(--vpc-bg) 78%, var(--vpc-surface)));
+  border: 1px solid var(--vpc-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-relic-slot:not(.is-empty):hover {
+  transform: translateY(-2px);
+  border-color: var(--vpc-accent);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 35%), 0 0 12px var(--vpc-glow);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-relic-slot.is-empty {
+  border-style: dashed;
+  border-color: var(--vpc-border-soft);
+  background: color-mix(in oklab, var(--vpc-bg) 55%, transparent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-relic-slot.is-missing {
+  border-color: var(--vpc-danger);
+  background: color-mix(in oklab, var(--vpc-danger) 12%, var(--vpc-bg));
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-numeral {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  font-family: var(--vpc-font-heading);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--vpc-accent);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-empty-btn {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--vpc-text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 8px;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-empty-btn:hover:not(:disabled) {
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-use-btn {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--vpc-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 8px 26px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1.5px solid var(--vpc-accent);
+  object-fit: cover;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 100%;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-title {
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-sub {
+  font-size: 0.66rem;
+  color: var(--vpc-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-badge {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--vpc-bg) 85%, black);
+  border: 1px solid var(--vpc-accent);
+  color: var(--vpc-accent);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-missing {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px 8px 28px;
+  text-align: center;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-toolbar {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 3px 4px;
+  background: rgb(10 10 12 / 86%);
+  border-top: 1px solid var(--vpc-border-soft);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-relic-slot:hover .vpc-slot-toolbar,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-relic-slot.is-missing .vpc-slot-toolbar {
+  opacity: 1;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-tool {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #e6dfd3;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-tool:hover:not(:disabled) {
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-slot-tool.vpc-tool-danger:hover {
+  color: #ff7b7b;
+}
+
+/* ----------------------------------------------------------------------------
+ * Standard Tab Enhancements (Details, Sidebar Extras, Effects, Biography, Special Traits)
+ * ---------------------------------------------------------------------------- */
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-alignment-icon {
+  display: grid;
+  place-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-alignment-input {
+  width: 100%;
+  font-size: 0.85rem;
+  color: var(--vpc-text);
+  border-bottom: 1px dashed var(--vpc-border);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-passive-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--vpc-surface);
+  border: 1px solid var(--vpc-border-soft);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-passive-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-passive-chips,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-sb-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-passive-chip,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-sb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--vpc-bg) 68%, var(--vpc-surface));
+  border: 1px solid var(--vpc-border-soft);
+  font-size: 0.72rem;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-passive-chip strong,
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-sb-pill strong {
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-sidebar-extra {
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--vpc-surface);
+  border: 1px solid var(--vpc-border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-sidebar-extra h4 {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-sb-cond {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--vpc-accent-alt) 25%, var(--vpc-bg));
+  border: 1px solid var(--vpc-accent-alt);
+  font-size: 0.7rem;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-add-condition-btn {
+  margin-left: auto;
+  font-size: 0.74rem;
+  padding: 3px 9px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-chronicle-notes {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--vpc-radius);
+  background: var(--vpc-surface);
+  border: 1px solid var(--vpc-border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-chronicle-hint {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--vpc-text-muted);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-chronicle-textarea {
+  min-height: 96px;
+  width: 100%;
+  resize: vertical;
+  padding: 8px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--vpc-bg) 65%, var(--vpc-surface));
+  border: 1px solid var(--vpc-border-soft);
+  color: var(--vpc-text);
+  font-family: var(--vpc-font-body);
+}
+
+/* Special Traits Reference Matrix */
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-special-traits-tab {
+  gap: 12px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-traits-reference {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-traits-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-defense-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-def-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-pill-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-trait-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  background: color-mix(in oklab, var(--vpc-bg) 70%, var(--vpc-surface));
+  border: 1px solid var(--vpc-border-soft);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-trait-pill.green {
+  border-color: #4ca965;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-trait-pill.maroon {
+  border-color: #c94a4a;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-ref-note {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  color: var(--vpc-text-muted);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-calc-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-calc-chip {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--vpc-bg) 65%, var(--vpc-surface));
+  border: 1px solid var(--vpc-border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-calc-lbl {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: var(--vpc-text-muted);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-calc-val {
+  font-family: var(--vpc-font-heading);
+  font-size: 1.2rem;
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-trait-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-trait-cat-box {
+  padding: 8px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--vpc-bg) 60%, var(--vpc-surface));
+  border: 1px solid var(--vpc-border-soft);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-trait-cat-box h4 {
+  margin: 0 0 6px;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  color: var(--vpc-accent);
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-trait-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-trait-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--vpc-text);
+  cursor: pointer;
+}
+
+.dnd5e2.sheet.actor.character.vpc-atelier-sheet .vpc-trait-link img {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--vpc-border);
+}
+
+/* ----------------------------------------------------------------------------
+ * Shared Buttons & Atelier Dialogs (`.vpc-atelier-app`)
+ * ---------------------------------------------------------------------------- */
+
+:is(.vpc-atelier-sheet, .vpc-atelier-app) .vpc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid rgba(214, 176, 92, 0.45);
+  background: #241d19;
+  color: #f3ead8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 120ms ease, border-color 120ms ease;
+}
+
+:is(.vpc-atelier-sheet, .vpc-atelier-app) .vpc-btn:hover:not(:disabled) {
+  filter: brightness(1.12);
+  border-color: #d6b05c;
+}
+
+:is(.vpc-atelier-sheet, .vpc-atelier-app) .vpc-btn-accent {
+  background: linear-gradient(135deg, #8e6b29, #b89040);
+  color: #120e0b;
+  border-color: #e5c77b;
+}
+
+:is(.vpc-atelier-sheet, .vpc-atelier-app) .vpc-btn-damage {
+  background: linear-gradient(135deg, #6e1f22, #9e2a2b);
+  border-color: #d9534f;
+  color: #fff;
+}
+
+:is(.vpc-atelier-sheet, .vpc-atelier-app) .vpc-btn-heal {
+  background: linear-gradient(135deg, #235c38, #3b8c58);
+  border-color: #6fd08c;
+  color: #fff;
+}
+
+:is(.vpc-atelier-sheet, .vpc-atelier-app) .vpc-btn-danger {
+  background: #42191b;
+  border-color: #a8383b;
+  color: #ffd6d6;
+}
+
+:is(.vpc-atelier-sheet, .vpc-atelier-app) .vpc-icon-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid rgba(214, 176, 92, 0.35);
+  background: rgba(20, 16, 14, 0.65);
+  color: inherit;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+}
+
+:is(.vpc-atelier-sheet, .vpc-atelier-app) .vpc-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  height: auto;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 176, 92, 0.35);
+  background: rgba(28, 23, 20, 0.85);
+  color: #e8decb;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+:is(.vpc-atelier-sheet, .vpc-atelier-app) .vpc-pill-btn.active {
+  background: #b89040;
+  border-color: #e5c77b;
+  color: #14100e;
+  font-weight: 700;
+}
+
+/* Studio & Picker Dialog Windows */
+.vpc-atelier-app .window-content {
+  padding: 0;
+  background: #161210;
+  color: #f3ead8;
+}
+
+.vpc-atelier-app .vpc-dialog-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 10px;
+  padding: 12px;
+}
+
+.vpc-atelier-app .vpc-picker-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vpc-atelier-app .vpc-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #0e0b0a;
+  border: 1px solid rgba(214, 176, 92, 0.4);
+}
+
+.vpc-atelier-app .vpc-search-box input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #f3ead8;
+}
+
+.vpc-atelier-app .vpc-category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vpc-atelier-app .vpc-picker-list,
+.vpc-atelier-app .vpc-condition-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.vpc-atelier-app .vpc-picker-item,
+.vpc-atelier-app .vpc-condition-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: #211b17;
+  border: 1px solid rgba(214, 176, 92, 0.22);
+}
+
+.vpc-atelier-app .vpc-condition-row.active {
+  border-color: #d6b05c;
+  background: #2a2119;
+}
+
+.vpc-atelier-app .vpc-picker-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+  border: 1px solid #b89040;
+  object-fit: cover;
+}
+
+.vpc-atelier-app .vpc-picker-meta,
+.vpc-atelier-app .vpc-cond-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vpc-atelier-app .vpc-picker-title,
+.vpc-atelier-app .vpc-cond-name {
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.vpc-atelier-app .vpc-picker-sub,
+.vpc-atelier-app .vpc-cond-sub {
+  font-size: 0.72rem;
+  color: #bfb099;
+}
+
+.vpc-atelier-app .vpc-cond-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Atelier Studio Specifics */
+.vpc-atelier-app .vpc-studio-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(214, 176, 92, 0.3);
+}
+
+.vpc-atelier-app .vpc-studio-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vpc-atelier-app .vpc-studio-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid rgba(214, 176, 92, 0.28);
+  background: #211b17;
+  color: #e8decb;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.vpc-atelier-app .vpc-studio-tab.active {
+  background: #b89040;
+  border-color: #e5c77b;
+  color: #14100e;
+  font-weight: 700;
+}
+
+.vpc-atelier-app .vpc-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(76, 169, 101, 0.18);
+  border: 1px solid #4ca965;
+  color: #8ee5a5;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.vpc-atelier-app .vpc-studio-content {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.vpc-atelier-app .vpc-studio-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vpc-atelier-app .vpc-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vpc-atelier-app .vpc-studio-section h3 {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  color: #d6b05c;
+  border: none;
+}
+
+.vpc-atelier-app .vpc-hint {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  color: #bfb099;
+}
+
+.vpc-atelier-app .vpc-theme-cards,
+.vpc-atelier-app .vpc-layout-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vpc-atelier-app .vpc-theme-card,
+.vpc-atelier-app .vpc-layout-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px;
+  height: auto;
+  text-align: left;
+  border-radius: 8px;
+  background: #211b17;
+  border: 1.5px solid rgba(214, 176, 92, 0.25);
+  color: #f3ead8;
+  cursor: pointer;
+}
+
+.vpc-atelier-app .vpc-theme-card.selected,
+.vpc-atelier-app .vpc-layout-card.selected {
+  border-color: #e5c77b;
+  box-shadow: 0 0 12px rgba(214, 176, 92, 0.35);
+  background: #2a221c;
+}
+
+.vpc-atelier-app .vpc-theme-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: 14px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.vpc-atelier-app .vpc-theme-card-title,
+.vpc-atelier-app .vpc-layout-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #e5c77b;
+}
+
+.vpc-atelier-app .vpc-theme-card p,
+.vpc-atelier-app .vpc-layout-card p {
+  margin: 3px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: #bfb099;
+}
+
+.vpc-atelier-app .vpc-density-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vpc-atelier-app .vpc-panel-order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vpc-atelier-app .vpc-panel-order-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #211b17;
+  border: 1px solid rgba(214, 176, 92, 0.22);
+}
+
+.vpc-atelier-app .vpc-panel-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.vpc-atelier-app .vpc-panel-arrows {
+  display: flex;
+  gap: 4px;
+}
+
+.vpc-atelier-app .vpc-checkbox-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vpc-atelier-app .vpc-checkbox-stack label,
+.vpc-atelier-app .vpc-enable-override {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.vpc-atelier-app .vpc-color-grid,
+.vpc-atelier-app .vpc-typo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vpc-atelier-app .vpc-color-grid label,
+.vpc-atelier-app .vpc-typo-grid label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #211b17;
+  border: 1px solid rgba(214, 176, 92, 0.22);
+  font-size: 0.8rem;
+}
+
+.vpc-atelier-app .vpc-bg-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vpc-atelier-app .vpc-bg-url-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.vpc-atelier-app .vpc-slider-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.vpc-atelier-app .vpc-studio-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(214, 176, 92, 0.3);
+}
+
+.vpc-atelier-app .vpc-studio-footer-right {
+  display: flex;
+  gap: 8px;
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .dnd5e2.sheet.actor.character.vpc-atelier-sheet *,
+  .vpc-atelier-app * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

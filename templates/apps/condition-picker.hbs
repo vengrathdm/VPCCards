@@ -1,0 +1,45 @@
+<div class="vpc-dialog-shell">
+    <div class="vpc-picker-toolbar">
+        <div class="vpc-search-box">
+            <i class="fa-solid fa-magnifying-glass" inert></i>
+            <input type="search" class="vpc-picker-search" value="{{ query }}"
+                   placeholder="{{ localize 'VPCCARDS.Effects.ConditionSearch' }}" autocomplete="off">
+        </div>
+    </div>
+
+    <ul class="vpc-condition-grid unlist">
+        {{#each conditions}}
+        <li class="vpc-condition-row {{#if active}}active{{/if}}" data-condition-id="{{ id }}"
+            data-search="{{ searchText }}">
+            <div class="vpc-cond-icon">
+                <dnd5e-icon src="{{ img }}"></dnd5e-icon>
+            </div>
+            <div class="vpc-cond-info">
+                <span class="vpc-cond-name">{{ name }}</span>
+                {{#if hasLevels}}
+                <span class="vpc-cond-sub">{{ levelLabel }}</span>
+                {{/if}}
+            </div>
+            <div class="vpc-cond-actions">
+                {{#if hasLevels}}
+                <button type="button" class="vpc-icon-btn" data-action="stepCondition" data-delta="-1"
+                        aria-label="{{ localize 'VPCCARDS.Effects.Decrement' }}" {{ disabled (eq level 0) }}>
+                    <i class="fa-solid fa-minus" inert></i>
+                </button>
+                <span class="vpc-cond-badge">{{ level }}</span>
+                <button type="button" class="vpc-icon-btn" data-action="stepCondition" data-delta="1"
+                        aria-label="{{ localize 'VPCCARDS.Effects.Increment' }}" {{ disabled (gte level maxLevels) }}>
+                    <i class="fa-solid fa-plus" inert></i>
+                </button>
+                {{else}}
+                <button type="button" class="vpc-btn {{#if active}}vpc-btn-active{{else}}vpc-btn-subtle{{/if}}"
+                        data-action="toggleCondition" aria-pressed="{{ active }}">
+                    <i class="fa-solid fa-{{ ifThen active 'check' 'plus' }}" inert></i>
+                    <span>{{ ifThen active (localize "DND5E.ContextMenuActionDisable") (localize "DND5E.ContextMenuActionEnable") }}</span>
+                </button>
+                {{/if}}
+            </div>
+        </li>
+        {{/each}}
+    </ul>
+</div>

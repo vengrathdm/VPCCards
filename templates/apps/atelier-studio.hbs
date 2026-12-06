@@ -1,0 +1,253 @@
+<div class="vpc-dialog-shell vpc-studio-shell">
+    <header class="vpc-studio-topbar">
+        <nav class="vpc-studio-tabs">
+            {{#each studioTabs}}
+            <button type="button" class="vpc-studio-tab {{#if active}}active{{/if}}"
+                    data-action="switchStudioTab" data-tab="{{ id }}">
+                <i class="{{ icon }}" inert></i>
+                <span>{{ localize label }}</span>
+            </button>
+            {{/each}}
+        </nav>
+        <span class="vpc-live-badge">
+            <i class="fa-solid fa-eye" inert></i>
+            {{ localize "VPCCARDS.Studio.LivePreviewBadge" }}
+        </span>
+    </header>
+
+    <section class="vpc-studio-content">
+        {{#if (eq activeTab "themes")}}
+        <div class="vpc-studio-section">
+            <div class="vpc-section-head">
+                <div>
+                    <h3>{{ localize "VPCCARDS.Studio.ThemeHeading" }}</h3>
+                    <p class="vpc-hint">{{ localize "VPCCARDS.Studio.ThemeHint" }}</p>
+                </div>
+                <button type="button" class="vpc-pill-btn {{#if usingWorldTheme}}active{{/if}}"
+                        data-action="selectTheme" data-theme="">
+                    {{ localize "VPCCARDS.Studio.UseGlobalDefault" }} ({{ worldThemeLabel }})
+                </button>
+            </div>
+
+            <div class="vpc-theme-cards">
+                {{#each themes}}
+                <button type="button" class="vpc-theme-card {{#if selected}}selected{{/if}}"
+                        data-action="selectTheme" data-theme="{{ id }}">
+                    <div class="vpc-theme-swatches">
+                        <span style="background: {{ palette.background }}"></span>
+                        <span style="background: {{ palette.surface }}"></span>
+                        <span style="background: {{ palette.accent }}"></span>
+                        <span style="background: {{ palette.accentAlt }}"></span>
+                        <span style="background: {{ palette.text }}"></span>
+                    </div>
+                    <div class="vpc-theme-card-body">
+                        <div class="vpc-theme-card-title">
+                            <i class="{{ icon }}" inert></i>
+                            <span>{{ localize label }}</span>
+                        </div>
+                        <p>{{ localize tagline }}</p>
+                    </div>
+                </button>
+                {{/each}}
+            </div>
+        </div>
+        {{/if}}
+
+        {{#if (eq activeTab "layouts")}}
+        <div class="vpc-studio-section">
+            <div class="vpc-section-head">
+                <div>
+                    <h3>{{ localize "VPCCARDS.Studio.LayoutHeading" }}</h3>
+                    <p class="vpc-hint">{{ localize "VPCCARDS.Studio.LayoutHint" }}</p>
+                </div>
+                <button type="button" class="vpc-pill-btn {{#if usingWorldLayout}}active{{/if}}"
+                        data-action="selectLayout" data-layout="">
+                    {{ localize "VPCCARDS.Studio.UseGlobalDefault" }} ({{ worldLayoutLabel }})
+                </button>
+            </div>
+
+            <div class="vpc-layout-cards">
+                {{#each layouts}}
+                <button type="button" class="vpc-layout-card {{#if selected}}selected{{/if}}"
+                        data-action="selectLayout" data-layout="{{ id }}">
+                    <div class="vpc-layout-title">
+                        <i class="{{ icon }}" inert></i>
+                        <span>{{ localize label }}</span>
+                    </div>
+                    <p>{{ localize description }}</p>
+                </button>
+                {{/each}}
+            </div>
+
+            <h3>{{ localize "VPCCARDS.Studio.DensityHeading" }}</h3>
+            <div class="vpc-density-bar">
+                {{#each densities}}
+                <button type="button" class="vpc-pill-btn {{#if active}}active{{/if}}"
+                        data-action="selectDensity" data-density="{{ id }}">
+                    <i class="{{ icon }}" inert></i>
+                    <span>{{ localize label }}</span>
+                </button>
+                {{/each}}
+            </div>
+
+            <h3>{{ localize "VPCCARDS.Studio.OverviewPanelsHeading" }}</h3>
+            <ul class="vpc-panel-order-list unlist">
+                {{#each panels}}
+                <li class="vpc-panel-order-row" data-panel-index="{{ index }}">
+                    <label class="vpc-panel-check">
+                        <input type="checkbox" data-panel-prop="visible" {{ checked visible }}>
+                        <span>{{ localize label }}</span>
+                    </label>
+                    <select class="vpc-panel-span" data-panel-prop="span">
+                        <option value="normal" {{#unless isWide}}selected{{/unless}}>{{ localize "VPCCARDS.Studio.SpanNormal" }}</option>
+                        <option value="wide" {{#if isWide}}selected{{/if}}>{{ localize "VPCCARDS.Studio.SpanWide" }}</option>
+                    </select>
+                    <div class="vpc-panel-arrows">
+                        <button type="button" class="vpc-icon-btn" data-action="movePanel" data-dir="-1"
+                                aria-label="{{ localize 'VPCCARDS.Studio.MoveUp' }}" {{ disabled isFirst }}>
+                            <i class="fa-solid fa-arrow-up" inert></i>
+                        </button>
+                        <button type="button" class="vpc-icon-btn" data-action="movePanel" data-dir="1"
+                                aria-label="{{ localize 'VPCCARDS.Studio.MoveDown' }}" {{ disabled isLast }}>
+                            <i class="fa-solid fa-arrow-down" inert></i>
+                        </button>
+                    </div>
+                </li>
+                {{/each}}
+            </ul>
+
+            <h3>{{ localize "VPCCARDS.Studio.SidebarExtrasHeading" }}</h3>
+            <div class="vpc-checkbox-stack">
+                <label>
+                    <input type="checkbox" data-draft-path="sidebarExtras.showPassives" {{ checked draft.sidebarExtras.showPassives }}>
+                    <span>{{ localize "VPCCARDS.Studio.ShowSidebarPassives" }}</span>
+                </label>
+                <label>
+                    <input type="checkbox" data-draft-path="sidebarExtras.showConditions" {{ checked draft.sidebarExtras.showConditions }}>
+                    <span>{{ localize "VPCCARDS.Studio.ShowSidebarConditions" }}</span>
+                </label>
+            </div>
+        </div>
+        {{/if}}
+
+        {{#if (eq activeTab "colors")}}
+        <div class="vpc-studio-section">
+            <div class="vpc-section-head">
+                <h3>{{ localize "VPCCARDS.Studio.CustomColorsHeading" }}</h3>
+                <button type="button" class="vpc-pill-btn" data-action="seedColorsFromTheme">
+                    <i class="fa-solid fa-wand-magic-sparkles" inert></i>
+                    <span>Reset Swatches to Active Theme</span>
+                </button>
+            </div>
+
+            <label class="vpc-enable-override">
+                <input type="checkbox" data-draft-path="customColors.enabled" {{ checked draft.customColors.enabled }}>
+                <span>{{ localize "VPCCARDS.Studio.EnableCustomColors" }}</span>
+            </label>
+
+            <div class="vpc-color-grid">
+                <label>
+                    <span>{{ localize "VPCCARDS.Studio.ColorAccent" }}</span>
+                    <input type="color" data-draft-path="customColors.accent" value="{{ draft.customColors.accent }}">
+                </label>
+                <label>
+                    <span>{{ localize "VPCCARDS.Studio.ColorAccentAlt" }}</span>
+                    <input type="color" data-draft-path="customColors.accentAlt" value="{{ draft.customColors.accentAlt }}">
+                </label>
+                <label>
+                    <span>{{ localize "VPCCARDS.Studio.ColorSurface" }}</span>
+                    <input type="color" data-draft-path="customColors.surface" value="{{ draft.customColors.surface }}">
+                </label>
+                <label>
+                    <span>{{ localize "VPCCARDS.Studio.ColorBackground" }}</span>
+                    <input type="color" data-draft-path="customColors.background" value="{{ draft.customColors.background }}">
+                </label>
+                <label>
+                    <span>{{ localize "VPCCARDS.Studio.ColorBorder" }}</span>
+                    <input type="color" data-draft-path="customColors.border" value="{{ draft.customColors.border }}">
+                </label>
+                <label>
+                    <span>{{ localize "VPCCARDS.Studio.ColorText" }}</span>
+                    <input type="color" data-draft-path="customColors.text" value="{{ draft.customColors.text }}">
+                </label>
+                <label>
+                    <span>{{ localize "VPCCARDS.Studio.ColorTextMuted" }}</span>
+                    <input type="color" data-draft-path="customColors.textMuted" value="{{ draft.customColors.textMuted }}">
+                </label>
+            </div>
+
+            <h3>{{ localize "VPCCARDS.Studio.CustomBgHeading" }}</h3>
+            <div class="vpc-bg-controls">
+                <div class="vpc-bg-url-row">
+                    <input type="text" data-draft-path="customBackground.src" value="{{ draft.customBackground.src }}"
+                           placeholder="worlds/... or assets/backdrop.webp">
+                    <button type="button" class="vpc-btn vpc-btn-subtle" data-action="browseBackground">
+                        <i class="fa-solid fa-folder-open" inert></i>
+                        <span>{{ localize "VPCCARDS.Studio.BrowseImage" }}</span>
+                    </button>
+                </div>
+                <label class="vpc-slider-row">
+                    <span>{{ localize "VPCCARDS.Studio.CustomBgOpacity" }}</span>
+                    <input type="range" min="0" max="90" step="5"
+                           data-draft-path="customBackground.opacity" value="{{ opacityPercent }}">
+                    <strong class="vpc-opacity-readout">{{ opacityPercent }}%</strong>
+                </label>
+            </div>
+        </div>
+        {{/if}}
+
+        {{#if (eq activeTab "typography")}}
+        <div class="vpc-studio-section">
+            <h3>{{ localize "VPCCARDS.Studio.TypographyHeading" }}</h3>
+            <div class="vpc-typo-grid">
+                <label>
+                    <span>{{ localize "VPCCARDS.Studio.FontHeading" }}</span>
+                    <select data-draft-path="typography.headingFont">
+                        {{#each headingFonts}}
+                        <option value="{{ id }}" {{#if selected}}selected{{/if}}>{{ label }}</option>
+                        {{/each}}
+                    </select>
+                </label>
+                <label>
+                    <span>{{ localize "VPCCARDS.Studio.FontBody" }}</span>
+                    <select data-draft-path="typography.bodyFont">
+                        {{#each bodyFonts}}
+                        <option value="{{ id }}" {{#if selected}}selected{{/if}}>{{ label }}</option>
+                        {{/each}}
+                    </select>
+                </label>
+                <label>
+                    <span>{{ localize "VPCCARDS.Studio.FontWeight" }}</span>
+                    <select data-draft-path="typography.weight">
+                        {{#each weights}}
+                        <option value="{{ id }}" {{#if selected}}selected{{/if}}>{{ label }}</option>
+                        {{/each}}
+                    </select>
+                </label>
+                <label class="vpc-slider-row">
+                    <span>{{ localize "VPCCARDS.Studio.FontScale" }}</span>
+                    <input type="range" min="85" max="115" step="5"
+                           data-draft-path="typography.scale" value="{{ draft.typography.scale }}">
+                    <strong class="vpc-scale-readout">{{ draft.typography.scale }}%</strong>
+                </label>
+            </div>
+        </div>
+        {{/if}}
+    </section>
+
+    <footer class="vpc-studio-footer">
+        <button type="button" class="vpc-btn vpc-btn-danger" data-action="resetConfig">
+            <i class="fa-solid fa-rotate-left" inert></i>
+            <span>{{ localize "VPCCARDS.Studio.ResetCharacter" }}</span>
+        </button>
+        <div class="vpc-studio-footer-right">
+            <button type="button" class="vpc-btn vpc-btn-subtle" data-action="cancelStudio">
+                {{ localize "VPCCARDS.Studio.Cancel" }}
+            </button>
+            <button type="button" class="vpc-btn vpc-btn-accent" data-action="saveConfig">
+                <i class="fa-solid fa-check" inert></i>
+                <span>{{ localize "VPCCARDS.Studio.Save" }}</span>
+            </button>
+        </div>
+    </footer>
+</div>
