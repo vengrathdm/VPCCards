@@ -2,7 +2,7 @@
   "id": "vpccards",
   "title": "VPC Cards — Character Atelier",
   "description": "A richly themed, interactive, and customizable Player Character sheet and Overview card dashboard for Foundry VTT V14 and D&D5e 6.1.2 that preserves 100% of native system workflows.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "compatibility": {
     "minimum": "14.367",
     "verified": "14.367",
@@ -51,8 +51,16 @@
   "license": "LICENSE",
   "flags": {
     "hotReload": {
-      "extensions": ["css", "hbs", "json"],
-      "paths": ["styles", "templates", "lang"]
+      "extensions": [
+        "css",
+        "hbs",
+        "json"
+      ],
+      "paths": [
+        "styles",
+        "templates",
+        "lang"
+      ]
     }
   }
 }
