@@ -1,0 +1,32 @@
+<footer class="pvg-tray">
+    <div class="pvg-seg" role="group" aria-label="{{ localize 'VPCCARDS.Tray.RollModeLabel' }}">
+        <button type="button" data-action="atelierSetRollMode" data-mode="normal"
+                aria-pressed="{{#if (eq tray.rollMode 'normal')}}true{{else}}false{{/if}}">
+            {{ localize "VPCCARDS.Tray.Normal" }}
+        </button>
+        <button type="button" data-action="atelierSetRollMode" data-mode="advantage"
+                aria-pressed="{{#if (eq tray.rollMode 'advantage')}}true{{else}}false{{/if}}">
+            {{ localize "VPCCARDS.Tray.Advantage" }}
+        </button>
+        <button type="button" data-action="atelierSetRollMode" data-mode="disadvantage"
+                aria-pressed="{{#if (eq tray.rollMode 'disadvantage')}}true{{else}}false{{/if}}">
+            {{ localize "VPCCARDS.Tray.Disadvantage" }}
+        </button>
+    </div>
+
+    <div class="pvg-roll-log" aria-live="polite">
+        {{#if tray.recentRolls.length}}
+        {{#each tray.recentRolls}}
+        <div class="pvg-log-entry {{ cssClass }}">
+            <b>{{ total }}</b>
+            <span>{{ label }}</span>
+            {{#if detail}}<small>{{ detail }}</small>{{/if}}
+        </div>
+        {{/each}}
+        {{else}}
+        <small class="pvg-log-empty">{{ localize "VPCCARDS.Tray.EmptyHint" }}</small>
+        {{/if}}
+    </div>
+
+    <span class="pvg-tray-hint">{{ localize "VPCCARDS.Tray.ShortcutHint" }}</span>
+</footer>

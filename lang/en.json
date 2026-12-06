@@ -1,6 +1,7 @@
 {
   "VPCCARDS": {
     "SheetLabel": "Character Atelier (VPC Cards)",
+    "SheetLabelTheme2": "CardTheme2 — Cameo Chronicle (VPC Cards)",
     "Tabs": {
       "Overview": "Overview"
     },
@@ -44,9 +45,12 @@
         "MaxReduction": "Max HP Reduction",
         "MaxReductionHint": "Current maximum HP reduction from drain/effects (negative tempmax)",
         "TempMaxPositive": "Temp Max Boost",
-        "DeltaPlaceholder": "Amount (e.g. 8)",
+        "DeltaPlaceholder": "Amount",
         "Damage": "Damage",
         "Heal": "Heal",
+        "ApplyTemp": "Temp HP",
+        "ZeroMaxWarn": "Cannot heal while Maximum HP is 0.",
+        "Spend": "Spend",
         "Bloodied": "Bloodied",
         "ConfigureHP": "Open Native HP Configuration",
         "HitDice": "Hit Dice Pool",
@@ -234,12 +238,20 @@
       "ivory-minimalist": {
         "Name": "Ivory Minimalist",
         "Tagline": "Crisp high-legibility editorial vellum, ink-slate rules, and subtle bronze markers."
+      },
+      "card-theme-2": {
+        "Name": "CardTheme2 — Cameo Chronicle",
+        "Tagline": "Antique stippled ivory parchment, Victorian jet-and-silver cameo frames, crimson rose, and verdigris ink."
       }
     },
     "Layouts": {
       "classic-atelier": {
         "Name": "Classic Atelier",
         "Description": "Hero portrait on the left, Vitality & Combat center-stage, Quick Skills & 5 Relic Slots anchored below."
+      },
+      "cameo-parlour": {
+        "Name": "Cameo Parlour (CardTheme2)",
+        "Description": "Asymmetric 270px oval cameo column paired with stacked editorial Vitality, Shield AC + 6 Saves, 5 Skills, and 5 Favorites."
       },
       "tactical-command": {
         "Name": "Tactical Command",
@@ -255,6 +267,7 @@
       }
     },
     "Frames": {
+      "cameo-oval": "Victorian Beaded Cameo",
       "gilded-arch": "Gilded Cathedral Arch",
       "tarot-card": "Arcana Tarot Border",
       "arcane-astrolabe": "Celestial Circle",
@@ -270,6 +283,14 @@
       "combat": "Combat Stats & Saving Throws",
       "skills": "Signature Quick Skills",
       "favorites": "Five Relic Favorite Slots"
+    },
+    "Tray": {
+      "RollModeLabel": "Roll Mode",
+      "Normal": "Normal",
+      "Advantage": "Advantage",
+      "Disadvantage": "Disadvantage",
+      "EmptyHint": "Click any check, save, attack, or skill to roll to chat.",
+      "ShortcutHint": "Alt — Advantage · Ctrl — Disadvantage"
     },
     "Settings": {
       "DefaultTheme": {

@@ -1,0 +1,66 @@
+<header class="sheet-header pvg-hdr">
+    <div class="pvg-hdr-title">
+        {{#if editable}}
+        <input type="text" name="name" class="pvg-name-input uninput" value="{{ actor._source.name }}"
+               aria-label="{{ localize 'Name' }}">
+        {{else}}
+        <h1>{{ actor.name }}</h1>
+        {{/if}}
+        <small>
+            {{ localize "DND5E.LevelNumber" level=system.details.level }}
+            {{#if labels.class}}&middot; {{ labels.class }}{{/if}}
+            {{#if atelierHeader.subclassesLabel}}&middot; {{ atelierHeader.subclassesLabel }}{{/if}}
+        </small>
+    </div>
+
+    {{#if showExperience}}
+    {{#with system.details.xp}}
+    <div class="pvg-xp" style="--pvg-xp-pct: {{ pct }}%;">
+        <div class="pvg-xp-text">
+            <span>{{ localize "DND5E.AbbreviationXP" }}</span>
+            {{#if @root.editable}}
+            <input type="text" name="system.details.xp.value" class="pvg-xp-input" data-dtype="Number" value="{{ value }}">
+            {{else}}
+            <span>{{ dnd5e-numberFormat value }}</span>
+            {{/if}}
+            {{#unless @root.epicBoonsEarned}}
+            <span>/ {{ dnd5e-numberFormat max }}</span>
+            {{/unless}}
+        </div>
+        <i class="pvg-xp-track" role="meter" aria-valuemin="{{ min }}" aria-valuenow="{{ value }}" aria-valuemax="{{ max }}"></i>
+    </div>
+    {{/with}}
+    {{/if}}
+
+    <div class="pvg-hdr-actions">
+        <button type="button" class="pvg-btn outline pvg-insp-btn {{#if system.attributes.inspiration}}is-on{{/if}}"
+                data-action="toggleInspiration" aria-pressed="{{ system.attributes.inspiration }}"
+                data-tooltip="DND5E.Inspiration">
+            ✦ {{ localize "DND5E.Inspiration" }}
+        </button>
+
+        {{#if showRests}}
+        {{#each CONFIG.restTypes}}
+        <button type="button" class="pvg-btn outline" data-action="rest" data-type="{{ @key }}"
+                data-tooltip="{{ label }}">
+            {{ localize label }}
+        </button>
+        {{/each}}
+        {{/if}}
+
+        {{#if atelierHeader.showLevelUp}}
+        <button type="button" class="pvg-btn {{#unless atelierHeader.levelUpReady}}outline{{/unless}}"
+                data-action="atelierLevelUp" data-tooltip="{{ atelierHeader.levelUpTooltip }}"
+                {{ disabled atelierHeader.atMaxLevel }}>
+            {{ localize "VPCCARDS.Header.LevelUp" }}
+        </button>
+        {{/if}}
+
+        {{#if atelierHeader.canCustomize}}
+        <button type="button" class="pvg-btn outline always-interactive" data-action="openAtelierStudio"
+                data-tooltip="VPCCARDS.Header.OpenStudio" aria-label="{{ localize 'VPCCARDS.Header.OpenStudio' }}">
+            <i class="fa-solid fa-sliders" inert></i>
+        </button>
+        {{/if}}
+    </div>
+</header>

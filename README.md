@@ -10,10 +10,10 @@ Built directly atop D&D5e 6.1.2's `ApplicationV2` `CharacterActorSheet`, it pres
 
 ### 1. Dedicated Overview Card Dashboard (New First Tab)
 - **Clean Card View**: Hides the standard persistent character header and left sidebar when on the **Overview** tab, giving players a focused adventurer card while keeping the persistent header and sidebar intact across all 7+ standard tabs (`Details`, `Inventory`, `Features`, `Spells`, `Effects`, `Biography`, `Special Traits`, plus conditional `Bastion` and `Renown` tabs).
-- **Independently Configurable Portrait**: Choose between Sheet Default, Character Art, Token Art, or Custom Card Art with **8 decorative frames** (*Gilded Cathedral Arch*, *Arcana Tarot Border*, *Celestial Circle*, *Gothic Reliquary Shield*, *Botanical Filigree*, *Faceted Octagon*, *Clean Bevel*, *Frameless Bleed*), aspect-preserving zoom, X/Y panning, cover/contain toggle, and an ornate SVG fallback.
+- **Independently Configurable Portrait**: Choose between Sheet Default, Character Art, Token Art, or Custom Card Art with **9 decorative frames** (*Gilded Cathedral Arch*, *Arcana Tarot Border*, *Celestial Circle*, *Gothic Reliquary Shield*, *Botanical Filigree*, *Faceted Octagon*, *Clean Bevel*, *Frameless Bleed*, and *CardTheme2 Beaded Cameo*), aspect-preserving zoom, X/Y panning, cover/contain toggle, and an ornate SVG fallback.
 - **Direct Vitality & Hit Dice Sanctum**:
-  - Current HP (supports delta entry like `-7` or `+5`) + dedicated **Damage / Heal** applicator powered by native `Actor5e#applyDamage` (automatically handling Temp HP, Concentration checks, Bloodied, and Downed states).
-  - Effective Max HP, Base Max HP, Temporary HP, **Overall Max HP Bonus** (`system.attributes.hp.bonuses.overall`), and non-destructive **Max HP Reduction** (negative `system.attributes.hp.tempmax` — never clobbers class Hit Point advancements).
+  - Current HP (supports delta entry like `-7` or `+5`) + dedicated **Damage / Heal / Temp HP** applicator powered by native `Actor5e#applyDamage` and `Actor5e#applyTempHP` (automatically handling Temp HP, Concentration checks, Bloodied, and Downed states, with persisted panel-scoped delta amounts).
+  - Effective Max HP, Base Max HP, Temporary HP, **Overall Max HP Bonus** (`system.attributes.hp.bonuses.overall`) with `− / +` steppers, and non-destructive **Max HP Reduction** (negative `system.attributes.hp.tempmax` — never clobbers class Hit Point advancements) with `− / +` steppers.
   - **Hit Dice by Denomination** (`d6`, `d8`, `d10`, `d12`) supporting single-class and multiclass characters with one-click native `Actor5e#rollHitDie` spending and healing.
   - Inline **Death Saving Throws** strip automatically surfaced when at `0 HP`.
 - **Combat Medallions & All Six Saving Throws**: Armor Class (with native property attribution tooltip), rollable Initiative, Movement Speeds, Proficiency Bonus, Inspiration toggle, Concentration save, and all 6 Saving Throws with native `rollSavingThrow` dialogs and keybinding support (`Shift` / `Alt` / `Ctrl`).
@@ -30,11 +30,18 @@ Built directly atop D&D5e 6.1.2's `ApplicationV2` `CharacterActorSheet`, it pres
 - **Biography**: Preserves all 9 characteristics, Ideals/Bonds/Flaws/Personality Traits, Appearance, and ProseMirror Backstory, plus optional **Chronicle & Campaign Notes** stored safely in module flags.
 - **Special Traits**: Combines 100% of native `characterFlags` and global bonus formulas with organized **Trait Category cards**, **Defensive Properties**, **Senses & Movement matrices**, and a **Calculated Modifiers** reference strip.
 
-### 3. Atelier Customization Studio (Themes ≠ Layouts)
+### 3. CardTheme2 — Cameo Chronicle Sheet (`CharacterAtelierTheme2Sheet`)
+- **Second Full Sheet Variant**: Select **CardTheme2 — Cameo Chronicle (VPC Cards)** directly in Foundry's `Configure Sheet` dialog (or apply its palette/layout/frame on Sheet 1 via Atelier Studio).
+- **Antique Ivory & Jet Parlour Aesthetics**: Stippled parchment interior framed in jet and silver rules with **4 Victorian scroll SVG corner ornaments** and `Old Standard TT` + `Spectral` editorial typography.
+- **Top Horizontal Editorial Tab Bar**: Full-width serif tab navigation with rose-crimson active underlines.
+- **Asymmetric Cameo Overview (`260px + 1fr`)**: Dotted bead-ring oval cameo portrait, editable identity plaque, Vitality bar with dual HP + Temp HP gauges and `− / +` Max HP Bonus/Reduction steppers, pointed-shield Armor Class alongside all 6 horizontal Saving Throws, 5 Quick Skill plaques, and 5 glyph-prefixed (`†`, `✦`, `♪`, `❖`) Favorite Slots.
+- **Persistent Bottom Roll Mode & Live Roll Ticker Tray**: Toggle **Normal / Advantage / Disadvantage** for sheet-initiated d20 rolls (`dnd5e.preRollV2`) and view the last **3 rolls** for the character live in the footer with natural-20 (`crit`) and natural-1 (`fumble`) highlights.
+
+### 4. Atelier Customization Studio (Themes ≠ Layouts)
 Open the **palette icon** in the sheet header or Overview banner to customize per-character presentation with **live preview**:
-- **6 Visual Themes**: *Gilded Grimoire*, *Gothic Reliquary*, *Astral Arcanum*, *Sylvan Verdance*, *Infernal Brass*, and *Ivory Minimalist*.
-- **4 Independent Layouts**: *Classic Atelier*, *Tactical Command*, *Grand Tarot Showcase*, and *Wide Horizon* — plus *Compact*, *Balanced*, and *Expanded* density modes.
-- **Custom Colors, Custom Background Art, Typography & Panel Ordering**: Override palette swatches, set custom backdrop artwork & opacity, choose display/body fonts & scale, and show/hide/resize/reorder Overview panels.
+- **7 Visual Themes**: *Gilded Grimoire*, *Gothic Reliquary*, *Astral Arcanum*, *Sylvan Verdance*, *Infernal Brass*, *Ivory Minimalist*, and *CardTheme2 — Cameo Chronicle*.
+- **5 Independent Layouts**: *Classic Atelier*, *Tactical Command*, *Grand Tarot Showcase*, *Wide Horizon*, and *Cameo Parlour (CardTheme2)* — plus *Compact*, *Balanced*, and *Expanded* density modes.
+- **Custom Colors, Custom Background Art, Typography & Panel Ordering**: Override palette swatches, set custom backdrop artwork & opacity, choose display/body fonts (including *Old Standard TT* and *Spectral*) & scale, and show/hide/resize/reorder Overview panels.
 - **Zero Mechanical Footprint**: All visual settings live under `actor.flags.vpccards` and world/client settings. Disabling the module leaves 100% of character mechanics untouched.
 
 ---
@@ -54,9 +61,11 @@ Clone or symlink this repository into `<Foundry User Data>/Data/modules/vpccards
 
 ---
 
-## Selecting the Sheet
+## Selecting the Sheets
 1. Open any Player Character (`character`) sheet.
-2. Click the window header controls (`Configure Sheet` / gear menu) and choose **Character Atelier (VPC Cards)** as the Current Sheet (or enable **Set Character Atelier as Default PC Sheet** in Module Settings).
+2. Click the window header controls (`Configure Sheet` / gear menu) and choose either:
+   - **Character Atelier (VPC Cards)** — Ornate modular card dashboard with customizable Studio themes & layouts.
+   - **CardTheme2 — Cameo Chronicle (VPC Cards)** — Antique ivory & jet Victorian cameo sheet with top horizontal serif tabs and bottom Roll Mode / live roll log tray.
 
 ---
 

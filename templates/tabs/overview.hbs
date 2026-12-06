@@ -199,7 +199,7 @@
                 </div>
             </div>
 
-            {{!-- Quick Damage / Heal Bar --}}
+            {{!-- Quick Damage / Heal / Temp HP Bar --}}
             {{#if @root.actor.isOwner}}
             <div class="vpc-hp-delta-bar">
                 <button type="button" class="vpc-btn vpc-btn-damage" data-action="atelierApplyDamage">
@@ -207,11 +207,16 @@
                     <span>{{ localize "VPCCARDS.Overview.Vitality.Damage" }}</span>
                 </button>
                 <input type="number" class="vpc-hp-delta-input" min="1" step="1"
+                       value="{{ @root.overview.hpDeltaAmount }}"
                        placeholder="{{ localize 'VPCCARDS.Overview.Vitality.DeltaPlaceholder' }}"
                        aria-label="{{ localize 'VPCCARDS.Overview.Vitality.DeltaPlaceholder' }}">
                 <button type="button" class="vpc-btn vpc-btn-heal" data-action="atelierApplyHeal">
                     <i class="fa-solid fa-hand-holding-medical" inert></i>
                     <span>{{ localize "VPCCARDS.Overview.Vitality.Heal" }}</span>
+                </button>
+                <button type="button" class="vpc-btn vpc-btn-subtle" data-action="atelierApplyTempHP">
+                    <i class="fa-solid fa-shield-heart" inert></i>
+                    <span>{{ localize "VPCCARDS.Overview.Vitality.ApplyTemp" }}</span>
                 </button>
             </div>
             {{/if}}

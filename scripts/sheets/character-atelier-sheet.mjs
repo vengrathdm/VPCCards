@@ -53,6 +53,10 @@ export function createCharacterAtelierSheetClass() {
         atelierResetPortrait: CharacterAtelierSheet.#onResetPortrait,
         atelierApplyDamage: CharacterAtelierSheet.#onApplyDamage,
         atelierApplyHeal: CharacterAtelierSheet.#onApplyHeal,
+        atelierApplyTempHP: CharacterAtelierSheet.#onApplyTempHP,
+        atelierStepMaxBonus: CharacterAtelierSheet.#onStepMaxBonus,
+        atelierStepMaxReduction: CharacterAtelierSheet.#onStepMaxReduction,
+        atelierSetRollMode: CharacterAtelierSheet.#onSetRollMode,
         atelierRollHitDie: CharacterAtelierSheet.#onRollHitDie,
         atelierAssignSlot: CharacterAtelierSheet.#onAssignSlot,
         atelierUseSlot: CharacterAtelierSheet.#onUseSlot,
@@ -123,6 +127,24 @@ export function createCharacterAtelierSheetClass() {
      * @type {boolean}
      */
     _portraitDrawerOpen = false;
+
+    /**
+     * Persisted quick Damage / Heal / Temp HP input value for convenient single- or multi-click use.
+     * @type {number}
+     */
+    _hpDeltaAmount = 5;
+
+    /**
+     * Optional sheet-level d20 roll advantage mode ("normal" | "advantage" | "disadvantage").
+     * @type {string}
+     */
+    _rollMode = "normal";
+
+    /**
+     * Recent rolls recorded for this Actor in the session tray (up to 3 entries).
+     * @type {object[]}
+     */
+    _recentRolls = [];
 
     /** @override */
     tabGroups = {
@@ -385,13 +407,17 @@ export function createCharacterAtelierSheetClass() {
         panels: config.overviewPanels,
         portrait,
         portraitDrawerOpen: this._portraitDrawerOpen,
+        hpDeltaAmount: this._hpDeltaAmount,
         hp: {
           value: hpValue,
           max: hp.max ?? 0,
           effectiveMax,
           showBaseMax: effectiveMax !== (hp.max ?? 0),
           temp: hp.temp || "",
+          tempNum: hp.temp ?? 0,
+          tempPct: effectiveMax ? Math.clamp(((hp.temp ?? 0) / effectiveMax) * 100, 0, 100) : 0,
           maxBonus: hpSource.bonuses?.overall ?? "",
+          maxBonusNum: Number(hpSource.bonuses?.overall) || 0,
           maxReduction,
           positiveTempMax,
           hasReduction: maxReduction > 0,
@@ -539,6 +565,11 @@ export function createCharacterAtelierSheetClass() {
           badge = `×${favData.quantity}`;
         }
 
+        let glyph = "❖";
+        if ( parentItem?.type === "spell" ) glyph = "✦";
+        else if ( parentItem?.system?.isPhysical ) glyph = "†";
+        else if ( parentItem?.type === "feat" ) glyph = "♪";
+
         slots.push({
           ...base,
           isEmpty: false,
@@ -547,6 +578,7 @@ export function createCharacterAtelierSheetClass() {
           uuid: entry.uuid,
           fullUuid: parentItem?.uuid ?? doc.uuid,
           itemId: parentItem?.id ?? null,
+          glyph,
           name,
           img,
           subtitle,
@@ -791,9 +823,13 @@ export function createCharacterAtelierSheetClass() {
         });
       }
 
-      // Prevent the unbound Damage/Heal delta input from triggering form submit on Enter
-      const deltaInput = overviewEl.querySelector(".vpc-hp-delta-input");
-      if ( deltaInput ) {
+      // Prevent unbound Damage/Heal/TempHP delta inputs anywhere on the sheet from triggering form submit
+      for ( const deltaInput of this.element.querySelectorAll(".vpc-hp-delta-input") ) {
+        deltaInput.addEventListener("input", event => {
+          event.stopPropagation();
+          const n = Math.abs(Math.round(Number(event.currentTarget.value)));
+          if ( Number.isFinite(n) && (n > 0) ) this._hpDeltaAmount = n;
+        });
         deltaInput.addEventListener("change", event => event.stopPropagation());
         deltaInput.addEventListener("keydown", event => {
           if ( event.key === "Enter" ) {
@@ -1244,29 +1280,136 @@ export function createCharacterAtelierSheetClass() {
     }
 
     /**
+     * Read the positive integer HP delta from the `.vpc-hp-delta-input` nearest to `target`.
+     * Scoping to the button's own panel guarantees Sidebar vs. Overview inputs never collide.
+     * @param {HTMLElement} target
+     * @returns {number}
+     * @protected
+     */
+    _readHpDeltaAmount(target) {
+      const container = target?.closest?.(
+        ".vpc-hp-delta-bar, .pvg-hp-ctl, .vpc-panel-vitality, .pvg-hp-panel"
+      ) ?? this.element;
+      const input = container?.querySelector?.(".vpc-hp-delta-input");
+      const raw = input?.value !== undefined && input?.value !== "" ? Number(input.value) : this._hpDeltaAmount;
+      const amount = Math.abs(Math.round(raw || 0));
+      if ( amount > 0 ) this._hpDeltaAmount = amount;
+      return amount;
+    }
+
+    /**
      * Apply damage via native `Actor5e#applyDamage` (automatically handles Temp HP, Concentration DC, Bloodied/Downed).
      * @this {CharacterAtelierSheet}
      */
-    static async #onApplyDamage() {
+    static async #onApplyDamage(event, target) {
       if ( !this.isEditable ) return;
-      const input = this.element.querySelector(".vpc-hp-delta-input");
-      const amount = Math.abs(Math.round(Number(input?.value) || 0));
+      const amount = this._readHpDeltaAmount(target);
       if ( !amount ) return;
-      if ( input ) input.value = "";
       await this.actor.applyDamage(amount);
     }
 
     /**
-     * Apply healing via native `Actor5e#applyDamage` with `healing` type.
+     * Apply healing via native `Actor5e#applyDamage` with `{ type: "healing" }`.
+     * Note: `invertHealing` MUST remain enabled (default `true`) so `calculateDamage` negates the healing
+     * amount into a negative `deltaHP`, causing `hp.value - deltaHP` to add HP clamped to `effectiveMax`.
      * @this {CharacterAtelierSheet}
      */
-    static async #onApplyHeal() {
+    static async #onApplyHeal(event, target) {
       if ( !this.isEditable ) return;
-      const input = this.element.querySelector(".vpc-hp-delta-input");
-      const amount = Math.abs(Math.round(Number(input?.value) || 0));
+      const amount = this._readHpDeltaAmount(target);
       if ( !amount ) return;
-      if ( input ) input.value = "";
-      await this.actor.applyDamage([{ value: amount, type: "healing" }], { invertHealing: false });
+
+      const hp = this.actor.system.attributes?.hp;
+      if ( !hp ) return;
+      const effectiveMax = hp.effectiveMax ?? hp.max ?? 0;
+      if ( effectiveMax <= 0 ) {
+        ui.notifications?.warn?.(game.i18n.localize("VPCCARDS.Overview.Vitality.ZeroMaxWarn"));
+        return;
+      }
+
+      if ( typeof this.actor.applyDamage === "function" ) {
+        await this.actor.applyDamage([{ value: amount, type: "healing" }], { ignore: true });
+      } else {
+        const nextHp = Math.clamp((hp.value ?? 0) + amount, 0, effectiveMax);
+        await this.actor.update({ "system.attributes.hp.value": nextHp });
+      }
+    }
+
+    /**
+     * Apply Temporary HP via native `Actor5e#applyTempHP` (follows 5e non-stacking Temp HP rule).
+     * @this {CharacterAtelierSheet}
+     */
+    static async #onApplyTempHP(event, target) {
+      if ( !this.isEditable ) return;
+      const amount = this._readHpDeltaAmount(target);
+      if ( !amount ) return;
+      if ( typeof this.actor.applyTempHP === "function" ) {
+        await this.actor.applyTempHP(amount);
+      } else {
+        const curTemp = Number(this.actor.system.attributes?.hp?.temp) || 0;
+        if ( amount > curTemp ) await this.actor.update({ "system.attributes.hp.temp": amount });
+      }
+    }
+
+    /**
+     * Step Overall Max HP Bonus (`system.attributes.hp.bonuses.overall`) up or down by `data-delta`.
+     * @this {CharacterAtelierSheet}
+     */
+    static async #onStepMaxBonus(event, target) {
+      if ( !this.isEditable ) return;
+      const delta = Number(target.dataset.delta) || 0;
+      if ( !delta ) return;
+      const rawCur = this.actor.system._source.attributes?.hp?.bonuses?.overall ?? "";
+      const curNum = Number(rawCur);
+      const baseNum = Number.isFinite(curNum) ? curNum : 0;
+      const nextNum = Math.max(0, baseNum + delta);
+      const nextStr = nextNum > 0 ? String(nextNum) : "";
+
+      const clone = this.actor.clone({ "system.attributes.hp.bonuses.overall": nextStr });
+      const oldMax = this.actor.system.attributes.hp.effectiveMax ?? 0;
+      const newMax = clone.system.attributes.hp.effectiveMax ?? 0;
+      const maxDelta = newMax - oldMax;
+      const curVal = this.actor.system.attributes.hp.value ?? 0;
+      const nextVal = maxDelta > 0 ? curVal + maxDelta : Math.min(curVal, newMax);
+
+      await this.actor.update({
+        "system.attributes.hp.bonuses.overall": nextStr,
+        "system.attributes.hp.value": Math.max(nextVal, 0)
+      });
+    }
+
+    /**
+     * Step Max HP Reduction (negative `system.attributes.hp.tempmax`) up or down by `data-delta`.
+     * @this {CharacterAtelierSheet}
+     */
+    static async #onStepMaxReduction(event, target) {
+      if ( !this.isEditable ) return;
+      const delta = Number(target.dataset.delta) || 0;
+      if ( !delta ) return;
+      const curTempMax = Number(this.actor.system._source.attributes?.hp?.tempmax) || 0;
+      const curReduction = curTempMax < 0 ? Math.abs(curTempMax) : 0;
+      const nextReduction = Math.max(0, curReduction + delta);
+      const nextTempMax = nextReduction > 0 ? -nextReduction : 0;
+      const baseMax = this.actor.system.attributes.hp.max ?? 0;
+      const nextEffectiveMax = Math.max(baseMax + nextTempMax, 0);
+      const curVal = this.actor.system.attributes.hp.value ?? 0;
+
+      await this.actor.update({
+        "system.attributes.hp.tempmax": nextTempMax,
+        "system.attributes.hp.value": Math.min(curVal, nextEffectiveMax)
+      });
+    }
+
+    /**
+     * Toggle the sheet's d20 roll mode ("normal" | "advantage" | "disadvantage") in the bottom Roll Tray.
+     * @this {CharacterAtelierSheet}
+     */
+    static #onSetRollMode(event, target) {
+      const mode = target.dataset.mode || "normal";
+      this._rollMode = ["normal", "advantage", "disadvantage"].includes(mode) ? mode : "normal";
+      for ( const btn of this.element.querySelectorAll('[data-action="atelierSetRollMode"]') ) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.mode === this._rollMode));
+      }
     }
 
     /**

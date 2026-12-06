@@ -1,0 +1,330 @@
+<section class="tab {{ tab.cssClass }} pvg-overview-tab" data-tab="{{ tab.id }}" data-group="{{ tab.group }}">
+    <div class="pvg-ov">
+
+        {{!-- ============================================================= --}}
+        {{!-- LEFT COLUMN (270px): Beaded Oval Cameo, Plaque & Quick Actions --}}
+        {{!-- ============================================================= --}}
+        <div class="pvg-ov-l">
+            <div class="pvg-cw pvg-ov-cw vpc-portrait-stage fit-{{ overview.portrait.fit }}"
+                 style="--vpc-portrait-scale: {{ overview.portrait.scale }}; --vpc-portrait-x: {{ overview.portrait.offsetX }}%; --vpc-portrait-y: {{ overview.portrait.offsetY }}%;">
+                <div class="pvg-cameo">
+                    {{#if overview.portrait.isVideo}}
+                    <video src="{{ overview.portrait.src }}" autoplay muted disablepictureinpicture loop playsinline
+                           {{#if (and editable overview.portrait.nativeEditPath)}}
+                           data-action="{{ overview.portrait.nativeAction }}"
+                           data-edit="{{ overview.portrait.nativeEditPath }}"
+                           data-type="{{ overview.portrait.nativeEditType }}"
+                           {{else}}data-action="showArtwork"{{/if}}></video>
+                    {{else}}
+                    <img src="{{ overview.portrait.src }}" alt="{{ actor.name }}"
+                         class="vpc-overview-img"
+                         data-fallback="{{ overview.portrait.fallbackSrc }}"
+                         {{#if (and editable overview.portrait.nativeEditPath)}}
+                         data-action="{{ overview.portrait.nativeAction }}"
+                         data-edit="{{ overview.portrait.nativeEditPath }}"
+                         data-type="{{ overview.portrait.nativeEditType }}"
+                         {{else}}data-action="showArtwork"{{/if}}>
+                    {{/if}}
+                </div>
+                <i class="pvg-bead" aria-hidden="true"></i>
+
+                {{#if actor.isOwner}}
+                <div class="pvg-cameo-tools">
+                    <button type="button" class="pvg-btn outline pvg-xs-btn" data-action="atelierCyclePortraitMode"
+                            data-tooltip="{{ overview.portrait.modeLabel }}">
+                        {{ overview.portrait.modeLabel }}
+                    </button>
+                    <button type="button" class="pvg-btn outline pvg-xs-btn" data-action="atelierTogglePortraitDrawer"
+                            data-tooltip="VPCCARDS.Overview.Portrait.Configure">
+                        <i class="fa-solid fa-sliders" inert></i>
+                    </button>
+                </div>
+                {{/if}}
+            </div>
+
+            {{#if actor.isOwner}}
+            <div class="vpc-portrait-drawer pvg-cameo-drawer" {{#unless overview.portraitDrawerOpen}}hidden{{/unless}}>
+                <div class="pvg-drawer-btns">
+                    <button type="button" class="pvg-btn outline pvg-xs-btn" data-action="atelierTogglePortraitFit">
+                        {{ ifThen (eq overview.portrait.fit "cover") (localize "VPCCARDS.Overview.Portrait.FitCover") (localize "VPCCARDS.Overview.Portrait.FitContain") }}
+                    </button>
+                    <button type="button" class="pvg-btn outline pvg-xs-btn" data-action="atelierBrowseOverviewArt">
+                        {{ localize "VPCCARDS.Overview.Portrait.ModeCustom" }}
+                    </button>
+                    <button type="button" class="pvg-btn outline pvg-xs-btn" data-action="atelierResetPortrait">
+                        ↺
+                    </button>
+                </div>
+                <label class="pvg-slider-lbl">
+                    <span>{{ localize "VPCCARDS.Overview.Portrait.Zoom" }}</span>
+                    <input type="range" min="0.6" max="2.4" step="0.05" data-portrait-adjust="scale" value="{{ overview.portrait.scale }}">
+                </label>
+                <label class="pvg-slider-lbl">
+                    <span>{{ localize "VPCCARDS.Overview.Portrait.PanX" }}</span>
+                    <input type="range" min="-50" max="50" step="1" data-portrait-adjust="offsetX" value="{{ overview.portrait.offsetX }}">
+                </label>
+                <label class="pvg-slider-lbl">
+                    <span>{{ localize "VPCCARDS.Overview.Portrait.PanY" }}</span>
+                    <input type="range" min="-50" max="50" step="1" data-portrait-adjust="offsetY" value="{{ overview.portrait.offsetY }}">
+                </label>
+            </div>
+            {{/if}}
+
+            {{#if editable}}
+            <input type="text" name="name" class="pvg-plq-input uninput" value="{{ actor._source.name }}">
+            {{else}}
+            <p class="pvg-plq">{{ actor.name }}</p>
+            {{/if}}
+            <i class="pvg-plq-sub">
+                {{#if overview.identityLine}}{{ overview.identityLine }}{{/if}}
+                {{#if (and overview.identityLine overview.classLine)}} &middot; {{/if}}
+                {{#if overview.classLine}}{{ overview.classLine }}{{/if}}
+            </i>
+
+            <div class="pvg-ov-quickbar">
+                <button type="button" class="pvg-btn outline {{#if system.attributes.inspiration}}is-on{{/if}}"
+                        data-action="toggleInspiration" aria-pressed="{{ system.attributes.inspiration }}">
+                    ✦ {{ localize "DND5E.Inspiration" }}
+                </button>
+                {{#if overview.showRests}}
+                {{#each CONFIG.restTypes}}
+                <button type="button" class="pvg-btn outline" data-action="rest" data-type="{{ @key }}">
+                    {{ localize label }}
+                </button>
+                {{/each}}
+                {{/if}}
+                {{#if overview.showLevelUp}}
+                <button type="button" class="pvg-btn {{#unless overview.levelUpReady}}outline{{/unless}}"
+                        data-action="atelierLevelUp" data-tooltip="{{ overview.levelUpTooltip }}"
+                        {{ disabled overview.atMaxLevel }}>
+                    {{ localize "VPCCARDS.Header.LevelUp" }}
+                </button>
+                {{/if}}
+                {{#if overview.canCustomize}}
+                <button type="button" class="pvg-btn outline always-interactive" data-action="openAtelierStudio"
+                        data-tooltip="VPCCARDS.Header.OpenStudio">
+                    <i class="fa-solid fa-palette" inert></i>
+                </button>
+                {{/if}}
+            </div>
+        </div>
+
+        {{!-- ============================================================= --}}
+        {{!-- RIGHT COLUMN: Vitality, Shield AC + 6 Saves, 5 Skills, 5 Favs --}}
+        {{!-- ============================================================= --}}
+        <div class="pvg-ov-r">
+
+            {{!-- 5.2 Vitality & Hit Point Management --}}
+            <section class="pvg-pan pvg-hp-panel">
+                <div class="pvg-hpn">
+                    {{#if actor.isOwner}}
+                    <input type="text" name="system.attributes.hp.value" data-dtype="Number"
+                           class="pvg-hp-inline-input" value="{{ overview.hp.value }}">
+                    {{else}}
+                    <b>{{ overview.hp.value }}</b>
+                    {{/if}}
+                    <span>/ {{ overview.hp.effectiveMax }}</span>
+                    {{#if overview.hp.temp}}
+                    <em>+{{ overview.hp.temp }} {{ localize "DND5E.TMP" }}</em>
+                    {{/if}}
+                    {{#if actor.isOwner}}
+                    <button type="button" class="pvg-gear-btn unbutton" data-action="showConfiguration"
+                            data-config="hitPoints" data-tooltip="VPCCARDS.Overview.Vitality.ConfigureHP">
+                        <i class="fa-solid fa-gear" inert></i>
+                    </button>
+                    {{/if}}
+                </div>
+
+                <div class="pvg-bar">
+                    <i style="width: {{ overview.hp.pct }}%;"></i>
+                    <u style="width: {{ overview.hp.tempPct }}%;"></u>
+                </div>
+
+                {{#if actor.isOwner}}
+                <div class="pvg-ctl pvg-hp-ctl">
+                    <input type="number" min="1" step="1" class="vpc-hp-delta-input pvg-amt-input"
+                           value="{{ overview.hpDeltaAmount }}"
+                           aria-label="{{ localize 'VPCCARDS.Overview.Vitality.DeltaPlaceholder' }}">
+                    <button type="button" class="pvg-btn" data-action="atelierApplyDamage">
+                        {{ localize "VPCCARDS.Overview.Vitality.Damage" }}
+                    </button>
+                    <button type="button" class="pvg-btn outline" data-action="atelierApplyHeal">
+                        {{ localize "VPCCARDS.Overview.Vitality.Heal" }}
+                    </button>
+                    <button type="button" class="pvg-btn outline" data-action="atelierApplyTempHP">
+                        {{ localize "VPCCARDS.Overview.Vitality.ApplyTemp" }}
+                    </button>
+                </div>
+                {{/if}}
+
+                <div class="pvg-stp" data-tooltip="VPCCARDS.Overview.Vitality.MaxBonusHint">
+                    <span>{{ localize "VPCCARDS.Overview.Vitality.MaxBonus" }}</span>
+                    <span class="pvg-stepper">
+                        {{#if actor.isOwner}}
+                        <button type="button" data-action="atelierStepMaxBonus" data-delta="-1" aria-label="Decrease">−</button>
+                        <input type="text" class="pvg-step-input" data-atelier-hp="maxBonus"
+                               value="{{ ifThen overview.hp.maxBonus overview.hp.maxBonus '0' }}">
+                        <button type="button" data-action="atelierStepMaxBonus" data-delta="1" aria-label="Increase">+</button>
+                        {{else}}
+                        <b>{{ ifThen overview.hp.maxBonus overview.hp.maxBonus "0" }}</b>
+                        {{/if}}
+                    </span>
+                </div>
+
+                <div class="pvg-stp" data-tooltip="VPCCARDS.Overview.Vitality.MaxReductionHint">
+                    <span>{{ localize "VPCCARDS.Overview.Vitality.MaxReduction" }}</span>
+                    <span class="pvg-stepper">
+                        {{#if actor.isOwner}}
+                        <button type="button" data-action="atelierStepMaxReduction" data-delta="-1" aria-label="Decrease">−</button>
+                        <input type="number" min="0" step="1" class="pvg-step-input" data-atelier-hp="maxReduction"
+                               value="{{ overview.hp.maxReduction }}">
+                        <button type="button" data-action="atelierStepMaxReduction" data-delta="1" aria-label="Increase">+</button>
+                        {{else}}
+                        <b>{{ overview.hp.maxReduction }}</b>
+                        {{/if}}
+                    </span>
+                </div>
+
+                {{#if overview.hitDice.length}}
+                {{#each overview.hitDice}}
+                <div class="pvg-stp">
+                    <span>{{ localize "DND5E.HitDice" }} {{ denomination }} &middot; {{ available }}/{{ max }}</span>
+                    <span class="pvg-stepper">
+                        <button type="button" class="pvg-btn outline" data-action="atelierRollHitDie"
+                                data-denomination="{{ denomination }}"
+                                {{ disabled (or (not @root.actor.isOwner) (eq available 0)) }}>
+                            {{ localize "VPCCARDS.Overview.Vitality.Spend" }}
+                        </button>
+                    </span>
+                </div>
+                {{/each}}
+                {{else}}
+                <div class="pvg-stp">
+                    <span>{{ localize "VPCCARDS.Overview.Vitality.NoHitDice" }}</span>
+                </div>
+                {{/if}}
+            </section>
+
+            {{#if overview.hp.isDown}}
+            <section class="pvg-pan pvg-death-pan">
+                <h3>{{ localize "VPCCARDS.Overview.Vitality.DeathSaves" }}</h3>
+                <div class="pvg-pips-row">
+                    <div class="pvg-pips" data-prop="system.attributes.death.success">
+                        {{#each overview.death.success}}
+                        <button type="button" class="pvg-pip {{#if filled}}on{{/if}}" data-action="togglePip"
+                                data-n="{{ n }}" data-tooltip="{{ tooltip }}" aria-pressed="{{ filled }}"></button>
+                        {{/each}}
+                    </div>
+                    <span class="pvg-skull-sep">✕</span>
+                    <div class="pvg-pips" data-prop="system.attributes.death.failure">
+                        {{#each overview.death.failure}}
+                        <button type="button" class="pvg-pip f {{#if filled}}on{{/if}}" data-action="togglePip"
+                                data-n="{{ n }}" data-tooltip="{{ tooltip }}" aria-pressed="{{ filled }}"></button>
+                        {{/each}}
+                    </div>
+                    <button type="button" class="pvg-btn {{ rollableClass }}" data-action="roll" data-type="deathSave">
+                        {{ localize "DND5E.DeathSaveRoll" }}
+                    </button>
+                </div>
+            </section>
+            {{/if}}
+
+            {{!-- 5.3 Pointed-Shield AC + All Six Saving Throws --}}
+            <div class="pvg-sv">
+                <div class="pvg-ac" {{#unless editable}}data-attribution="attributes.ac" data-attribution-caption="DND5E.ArmorClass"{{/unless}}>
+                    {{#if editable}}
+                    <button type="button" class="unbutton pvg-ac-cfg" data-action="showConfiguration" data-config="armorClass">
+                        {{ ifThen system.attributes.ac.value system.attributes.ac.value "—" }}
+                    </button>
+                    {{else}}
+                    <span>{{ ifThen system.attributes.ac.value system.attributes.ac.value "—" }}</span>
+                    {{/if}}
+                    <small>{{ localize "DND5E.AC" }}</small>
+                </div>
+
+                <div class="pvg-saves-grid">
+                    {{#each overview.saves}}
+                    <div class="pvg-save-wrap {{#if isConcentration}}is-conc{{/if}}" data-ability="{{ key }}">
+                        <a class="pvg-st saving-throw {{ @root.rollableClass }}"
+                           data-action="roll" data-type="ability" data-tooltip="{{ label }}">
+                            <b>{{ dnd5e-formatModifier mod }}</b>
+                            <span>{{ abbr }}{{#unless (eq profClass "none")}} ◆{{/unless}}</span>
+                        </a>
+                    </div>
+                    {{/each}}
+                </div>
+            </div>
+
+            {{!-- 5.4 Five Quick Skill Rolls --}}
+            <section class="pvg-pan">
+                <h3>{{ localize "VPCCARDS.Overview.QuickSkills.Title" }}</h3>
+                <div class="pvg-qs">
+                    {{#each overview.quickSkills}}
+                    <div data-key="{{ key }}">
+                        <a class="pvg-st skill-name {{ @root.rollableClass }}"
+                           data-action="roll" data-type="skill"
+                           {{#if reference}}data-reference-tooltip="{{ reference }}"{{/if}}>
+                            <b>{{ dnd5e-formatModifier total }}</b>
+                            <span>{{ label }}</span>
+                        </a>
+                    </div>
+                    {{/each}}
+                </div>
+            </section>
+
+            {{!-- 5.5 Five Customizable Favorite Slots --}}
+            <section class="pvg-pan">
+                <h3>{{ localize "DND5E.Favorites" }}</h3>
+                <div class="pvg-fav">
+                    {{#each overview.favoriteSlots}}
+                    <div class="vpc-relic-slot pvg-slot {{#if isEmpty}}is-empty{{/if}} {{#if isMissing}}is-missing{{/if}}"
+                         data-slot-index="{{ index }}"
+                         {{#if itemId}}data-item-id="{{ itemId }}"{{/if}}
+                         {{#if uuid}}data-uuid="{{ fullUuid }}"{{/if}}
+                         {{#if occupied}}draggable="true"{{/if}}>
+
+                        {{#if isEmpty}}
+                        <button type="button" class="pvg-btn outline pvg-assign-btn"
+                                data-action="atelierAssignSlot" data-slot="{{ index }}"
+                                {{ disabled (not @root.actor.isOwner) }}>
+                            {{ localize "VPCCARDS.Picker.Select" }}
+                        </button>
+
+                        {{else if isMissing}}
+                        <div class="pvg-slot-use">
+                            <b>{{ localize "VPCCARDS.Overview.Favorites.MissingTitle" }}</b>
+                            <small>{{ missingText }}</small>
+                        </div>
+                        {{#if @root.actor.isOwner}}
+                        <span class="pvg-slot-x">
+                            <button type="button" data-action="atelierAssignSlot" data-slot="{{ index }}"
+                                    data-tooltip="VPCCARDS.Overview.Favorites.Replace">⇄</button>
+                            <button type="button" data-action="atelierClearSlot" data-slot="{{ index }}"
+                                    data-tooltip="VPCCARDS.Overview.Favorites.Clear">✕</button>
+                        </span>
+                        {{/if}}
+
+                        {{else}}
+                        <button type="button" class="pvg-slot-use {{#if itemId}}item-tooltip{{/if}} {{ @root.rollableClass }}"
+                                data-action="atelierUseSlot" data-slot="{{ index }}">
+                            <b>{{ glyph }} {{ name }}</b>
+                            <small>{{#if badge}}{{ badge }}{{#if subtitle}} &middot; {{/if}}{{/if}}{{{ subtitle }}}</small>
+                        </button>
+                        {{#if @root.actor.isOwner}}
+                        <span class="pvg-slot-x">
+                            <button type="button" data-action="atelierAssignSlot" data-slot="{{ index }}"
+                                    data-tooltip="VPCCARDS.Overview.Favorites.Replace">⇄</button>
+                            <button type="button" data-action="atelierClearSlot" data-slot="{{ index }}"
+                                    data-tooltip="VPCCARDS.Overview.Favorites.Clear">✕</button>
+                        </span>
+                        {{/if}}
+                        {{/if}}
+
+                    </div>
+                    {{/each}}
+                </div>
+            </section>
+
+        </div>
+    </div>
+</section>

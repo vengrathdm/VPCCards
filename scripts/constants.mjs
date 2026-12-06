@@ -22,6 +22,12 @@ export const TEMPLATES = {
   header: `${MODULE_PATH}/templates/parts/atelier-header.hbs`,
   overview: `${MODULE_PATH}/templates/tabs/overview.hbs`,
   specialTraits: `${MODULE_PATH}/templates/tabs/special-traits.hbs`,
+  theme2Ornaments: `${MODULE_PATH}/templates/theme2/ornaments.hbs`,
+  theme2Tabs: `${MODULE_PATH}/templates/theme2/tabs.hbs`,
+  theme2Header: `${MODULE_PATH}/templates/theme2/header.hbs`,
+  theme2Sidebar: `${MODULE_PATH}/templates/theme2/sidebar.hbs`,
+  theme2Overview: `${MODULE_PATH}/templates/theme2/overview.hbs`,
+  theme2Tray: `${MODULE_PATH}/templates/theme2/tray.hbs`,
   favoritePicker: `${MODULE_PATH}/templates/apps/favorite-picker.hbs`,
   conditionPicker: `${MODULE_PATH}/templates/apps/condition-picker.hbs`,
   atelierStudio: `${MODULE_PATH}/templates/apps/atelier-studio.hbs`
@@ -151,6 +157,22 @@ export const THEMES = {
       text: "#231d16",
       textMuted: "#635646"
     }
+  },
+  "card-theme-2": {
+    id: "card-theme-2",
+    label: "VPCCARDS.Themes.card-theme-2.Name",
+    tagline: "VPCCARDS.Themes.card-theme-2.Tagline",
+    icon: "fa-solid fa-mask",
+    colorScheme: "light",
+    palette: {
+      accent: "#b4445b",
+      accentAlt: "#4d7873",
+      surface: "#f4f0e6",
+      background: "#efeadf",
+      border: "#cfc6b3",
+      text: "#211e27",
+      textMuted: "#625d6f"
+    }
   }
 };
 
@@ -163,6 +185,12 @@ export const LAYOUTS = {
     label: "VPCCARDS.Layouts.classic-atelier.Name",
     description: "VPCCARDS.Layouts.classic-atelier.Description",
     icon: "fa-solid fa-table-columns"
+  },
+  "cameo-parlour": {
+    id: "cameo-parlour",
+    label: "VPCCARDS.Layouts.cameo-parlour.Name",
+    description: "VPCCARDS.Layouts.cameo-parlour.Description",
+    icon: "fa-solid fa-portrait"
   },
   "tactical-command": {
     id: "tactical-command",
@@ -188,6 +216,7 @@ export const LAYOUTS = {
  * Overview portrait frame styles (Requirement 5.1).
  */
 export const PORTRAIT_FRAMES = {
+  "cameo-oval": "VPCCARDS.Frames.cameo-oval",
   "gilded-arch": "VPCCARDS.Frames.gilded-arch",
   "tarot-card": "VPCCARDS.Frames.tarot-card",
   "arcane-astrolabe": "VPCCARDS.Frames.arcane-astrolabe",
@@ -203,6 +232,7 @@ export const PORTRAIT_FRAMES = {
  */
 export const FONT_CHOICES = {
   heading: {
+    "old-standard": { label: "Old Standard TT (CardTheme2 Cameo)", stack: '"Old Standard TT", "Book Antiqua", Georgia, serif' },
     modesto: { label: "Modesto Condensed (D&D Classic)", stack: '"Modesto Condensed", "Roboto Slab", Georgia, serif' },
     slab: { label: "Roboto Slab (Editorial)", stack: '"Roboto Slab", Georgia, serif' },
     cinzel: { label: "Cinzel / Trajan Serif", stack: '"Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif' },
@@ -210,6 +240,7 @@ export const FONT_CHOICES = {
     signika: { label: "Signika (Foundry Clean)", stack: '"Signika", "Roboto", sans-serif' }
   },
   body: {
+    spectral: { label: "Spectral (CardTheme2 Editorial)", stack: '"Spectral", Georgia, serif' },
     roboto: { label: "Roboto (D&D Standard)", stack: '"Roboto", "Signika", sans-serif' },
     condensed: { label: "Roboto Condensed (Compact)", stack: '"Roboto Condensed", "Roboto", sans-serif' },
     slab: { label: "Roboto Slab (Storybook)", stack: '"Roboto Slab", Georgia, serif' },

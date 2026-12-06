@@ -1,0 +1,187 @@
+<aside class="sidebar pvg-side">
+
+    {{!-- Oval Cameo Portrait --}}
+    <div class="pvg-cw">
+        <div class="pvg-cameo {{#if portrait.token}}is-token{{/if}}">
+            {{#with portrait}}
+            {{#if isVideo}}
+            <video src="{{ src }}" autoplay muted disablepictureinpicture loop playsinline
+                   {{#if @root.editable}}data-action="{{ action }}"{{else}}data-action="showArtwork"{{/if}}
+                   {{#if (and @root.editable path)}}data-edit="{{ path }}" data-type="{{ type }}"{{/if}}></video>
+            {{else}}
+            <img src="{{ src }}" alt="{{ @root.actor.name }}" class="pvg-cameo-img"
+                 {{#if @root.editable}}data-action="{{ action }}"{{else}}data-action="showArtwork"{{/if}}
+                 {{#if (and @root.editable path)}}data-edit="{{ path }}" data-type="{{ type }}"{{/if}}>
+            {{/if}}
+            {{/with}}
+        </div>
+        {{#if editable}}
+        <label class="pvg-token-toggle">
+            <input type="checkbox" name="flags.dnd5e.showTokenPortrait" {{ checked portrait.token }}>
+            <span>{{ ifThen portrait.token (localize "DOCUMENT.Token") (localize "DND5E.Portrait") }}</span>
+        </label>
+        {{/if}}
+    </div>
+
+    {{!-- Top Stat Triplet: AC, Initiative, Speed --}}
+    <div class="pvg-row3">
+        <div class="pvg-st" {{#unless editable}}data-attribution="attributes.ac" data-attribution-caption="DND5E.ArmorClass"{{/unless}}>
+            {{#if editable}}
+            <button type="button" class="unbutton pvg-cfg-inline" data-action="showConfiguration" data-config="armorClass">
+                <b>{{ ifThen system.attributes.ac.value system.attributes.ac.value "—" }}</b>
+            </button>
+            {{else}}
+            <b>{{ ifThen system.attributes.ac.value system.attributes.ac.value "—" }}</b>
+            {{/if}}
+            <span>{{ localize "DND5E.AC" }}</span>
+        </div>
+
+        {{#if editable}}
+        <button type="button" class="pvg-st" data-action="showConfiguration" data-config="initiative">
+            <b>{{ dnd5e-numberFormat system.attributes.init.total signDisplay="always" }}</b>
+            <span>{{ localize "DND5E.Initiative" }}</span>
+        </button>
+        {{else}}
+        <button type="button" class="pvg-st {{ rollableClass }}" data-action="roll" data-type="initiative">
+            <b>{{ dnd5e-numberFormat system.attributes.init.total signDisplay="always" }}</b>
+            <span>{{ localize "DND5E.Initiative" }}</span>
+        </button>
+        {{/if}}
+
+        <div class="pvg-st" data-attribution="attributes.movement">
+            {{#if editable}}
+            <button type="button" class="unbutton pvg-cfg-inline" data-action="showConfiguration" data-config="movement">
+                <b>{{ speed.value }}</b>
+            </button>
+            {{else}}
+            <b>{{ speed.value }}</b>
+            {{/if}}
+            <span>{{ speed.label }}</span>
+        </div>
+    </div>
+
+    {{!-- Second Stat Triplet: Proficiency, Passive Perception, Slots / Hit Dice --}}
+    <div class="pvg-row3">
+        <div class="pvg-st">
+            <b>{{ dnd5e-numberFormat system.attributes.prof signDisplay="always" }}</b>
+            <span>{{ localize "DND5E.Proficiency" }}</span>
+        </div>
+        <div class="pvg-st">
+            <b>{{ pvgSidebar.passivePerception }}</b>
+            <span>{{ pvgSidebar.passiveLabel }}</span>
+        </div>
+        <div class="pvg-st">
+            <b>{{ pvgSidebar.resourceValue }}</b>
+            <span>{{ pvgSidebar.resourceLabel }}</span>
+        </div>
+    </div>
+
+    {{!-- Compact Vitality & Hit Dice Panel --}}
+    <section class="pvg-pan pvg-hp-panel">
+        <div class="pvg-hpn">
+            {{#if editable}}
+            <input type="text" name="system.attributes.hp.value" data-dtype="Number"
+                   class="pvg-hp-inline-input" value="{{ system.attributes.hp.value }}">
+            {{else}}
+            <b>{{ pvgSidebar.hpValue }}</b>
+            {{/if}}
+            <span>/ {{ system.attributes.hp.effectiveMax }}</span>
+            {{#if system.attributes.hp.temp}}
+            <em>+{{ system.attributes.hp.temp }} {{ localize "DND5E.TMP" }}</em>
+            {{/if}}
+            {{#if actor.isOwner}}
+            <button type="button" class="pvg-gear-btn unbutton" data-action="showConfiguration" data-config="hitPoints"
+                    data-tooltip="VPCCARDS.Overview.Vitality.ConfigureHP">
+                <i class="fa-solid fa-gear" inert></i>
+            </button>
+            {{/if}}
+        </div>
+
+        <div class="pvg-bar">
+            <i style="width: {{ system.attributes.hp.pct }}%;"></i>
+            <u style="width: {{ pvgSidebar.tempPct }}%;"></u>
+        </div>
+
+        {{#if actor.isOwner}}
+        <div class="pvg-ctl pvg-hp-ctl">
+            <input type="number" min="1" step="1" class="vpc-hp-delta-input pvg-amt-input"
+                   value="{{ pvgSidebar.hpDeltaAmount }}"
+                   aria-label="{{ localize 'VPCCARDS.Overview.Vitality.DeltaPlaceholder' }}">
+            <button type="button" class="pvg-btn" data-action="atelierApplyDamage">
+                {{ localize "VPCCARDS.Overview.Vitality.Damage" }}
+            </button>
+            <button type="button" class="pvg-btn outline" data-action="atelierApplyHeal">
+                {{ localize "VPCCARDS.Overview.Vitality.Heal" }}
+            </button>
+            <button type="button" class="pvg-btn outline" data-action="atelierApplyTempHP">
+                {{ localize "VPCCARDS.Overview.Vitality.ApplyTemp" }}
+            </button>
+        </div>
+        {{/if}}
+
+        {{#each pvgSidebar.hitDice}}
+        <div class="pvg-stp">
+            <span>{{ localize "DND5E.HitDice" }} {{ denomination }} &middot; {{ available }}/{{ max }}</span>
+            <button type="button" class="pvg-btn outline" data-action="atelierRollHitDie"
+                    data-denomination="{{ denomination }}" {{ disabled (or (not @root.actor.isOwner) (eq available 0)) }}>
+                {{ localize "VPCCARDS.Overview.Vitality.Spend" }}
+            </button>
+        </div>
+        {{/each}}
+    </section>
+
+    {{!-- Death Saves Panel when at 0 HP --}}
+    {{#if pvgSidebar.isDown}}
+    <section class="pvg-pan pvg-death-pan">
+        <h3>{{ localize "VPCCARDS.Overview.Vitality.DeathSaves" }}</h3>
+        <div class="pvg-pips-row">
+            <div class="pvg-pips" data-prop="system.attributes.death.success">
+                {{#each death.success}}
+                <button type="button" class="pvg-pip {{#if filled}}on{{/if}}" data-action="togglePip"
+                        data-n="{{ n }}" data-tooltip="{{ tooltip }}" aria-pressed="{{ filled }}"></button>
+                {{/each}}
+            </div>
+            <span class="pvg-skull-sep">✕</span>
+            <div class="pvg-pips" data-prop="system.attributes.death.failure">
+                {{#each death.failure}}
+                <button type="button" class="pvg-pip f {{#if filled}}on{{/if}}" data-action="togglePip"
+                        data-n="{{ n }}" data-tooltip="{{ tooltip }}" aria-pressed="{{ filled }}"></button>
+                {{/each}}
+            </div>
+        </div>
+        <button type="button" class="pvg-btn {{ rollableClass }}" data-action="roll" data-type="deathSave">
+            {{ localize "DND5E.DeathSaveRoll" }}
+        </button>
+    </section>
+    {{/if}}
+
+    {{!-- Native Sidebar Favorites Stack --}}
+    <section class="pvg-pan favorites pvg-side-favs">
+        <h3>{{ localize "DND5E.Favorites" }}</h3>
+        <ul class="pvg-fav-stack unlist">
+            {{#each favorites}}
+            <li class="pvg-slot {{#if itemId}}item-tooltip{{/if}} {{ type }} {{#if suppressed}}suppressed{{/if}} {{#if draggable}}draggable{{/if}}"
+                data-favorite-id="{{ id }}"
+                {{#if key}}data-key="{{ key }}"{{/if}}
+                {{#if itemId}}data-item-id="{{ itemId }}"{{/if}}
+                {{#if effectId}}data-effect-id="{{ effectId }}" data-action="useFavorite"{{/if}}
+                {{#if parentId}}data-parent-id="{{ parentId }}"{{/if}}
+                {{#if activityId}}data-activity-id="{{ activityId }}" data-action="useFavorite"{{/if}}
+                {{#if reference}}data-reference-tooltip="{{ reference }}"{{/if}}>
+                <button type="button" class="pvg-slot-use {{ rollableClass }}" data-action="useFavorite">
+                    <b>{{ title }}</b>
+                    {{#if subtitle}}<small>{{{ subtitle }}}</small>{{/if}}
+                </button>
+                {{#if @root.editable}}
+                <span class="pvg-slot-x">
+                    <button type="button" data-action="deleteFavorite" data-tooltip="DND5E.FavoriteRemove"
+                            aria-label="{{ localize 'DND5E.FavoriteRemove' }}">✕</button>
+                </span>
+                {{/if}}
+            </li>
+            {{/each}}
+            <li class="pvg-slot is-empty drop">{{ localize "DND5E.FavoriteDrop" }}</li>
+        </ul>
+    </section>
+
+</aside>

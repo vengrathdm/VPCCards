@@ -18,4 +18,10 @@ All notable changes to **VPC Cards — Character Atelier** will be documented in
   - Effects tab enriched with a native **Add Condition** picker alongside standard condition toggles and multi-level Exhaustion.
   - Biography tab enriched with optional non-invasive Chronicle Notes stored in module flags.
   - Special Traits tab upgraded with categorized Trait Reference cards, Global Bonuses vs. Calculated Stats separation, Defensive Properties, and Senses & Movement matrices.
-- **Atelier Customization Studio** with live Theme Preview, 6 independent visual themes, 4 independent layout presets, Compact/Expanded density modes, custom color overrides, custom background artwork, typography settings, panel visibility/order controls, and non-destructive reset.
+- **CardTheme2 — Cameo Chronicle (`CharacterAtelierTheme2Sheet`)**:
+  - Second selectable Character Sheet modeled on the Polter von Geist antique ivory & jet cameo design, plus `card-theme-2` palette, `cameo-parlour` layout, `cameo-oval` portrait frame, and `Old Standard TT` / `Spectral` typography options in Atelier Studio.
+  - Top horizontal serif tab bar, 4 corner SVG scroll ornaments, oval cameo sidebar on standard tabs, asymmetric `260px + 1fr` beaded cameo Overview tab (pointed-shield AC + 6 horizontal saves + 5 quick skills + 5 glyph-prefixed favorites), and persistent bottom Roll Mode (`Normal` / `Advantage` / `Disadvantage` via `dnd5e.preRollV2`) + live 3-roll ticker tray.
+- **Atelier Customization Studio** with live Theme Preview, 7 independent visual themes, 5 independent layout presets, Compact/Expanded density modes, custom color overrides, custom background artwork, typography settings, panel visibility/order controls, and non-destructive reset.
+
+### Fixed
+- **Vitality Heal Button (`#onApplyHeal`)**: Removed `{ invertHealing: false }` when calling `Actor5e#applyDamage([{ value: amount, type: "healing" }], { ignore: true })` so D&D5e `6.1.2` properly negates healing `deltaHP` and restores HP (clamped to `effectiveMax` while preserving Temp HP) instead of dealing damage; scoped `.vpc-hp-delta-input` lookup to the clicked panel with persisted default delta (`5`) and added dedicated **Temp HP** application (`Actor5e#applyTempHP`) across both sheets.
